@@ -354,3 +354,30 @@ Next user-side action: create a free account and reserve a test-only subdomain a
 4. No anti-bot challenge is returned.
 
 Do not use `cfh.wapp.wii.com` in tests. If LXI forces HTTPS, uses an edge proxy that rejects synthetic Host values, or does not expose a usable IPv4 endpoint, reject it. Do not change Wii DNS until all tests pass.
+
+
+## Same-day backup candidate: GIWS Free VistaPanel (2026-12-20)
+
+GIWS currently advertises a free VistaPanel plan with instant account activation, a free `.babihost.com` subdomain, browser file manager, PHP, full `.htaccess` support, no card, and no ads on hosted sites. Its separate "Free Plus" cPanel offer can take up to 24 hours and requires bringing a domain; **do not choose that plan** for tonight's test.
+
+Official source: https://www.giws.us/free-hosting
+
+Assessment:
+- GIWS Free VistaPanel is the best newly identified same-day signup candidate in this search.
+- The provider's page does not document forced HTTPS behavior, arbitrary Host-header handling, or the actual assigned IPv4 origin.
+- Instant activation is an advertised feature, not a guarantee that the user's account will provision instantly.
+- There is an older GIWS guide showing a manual signup workflow and account verification; follow the current checkout carefully and do not enter payment details or choose a paid package.
+- The synthetic-host test remains mandatory; successful access to the assigned `.babihost.com` hostname alone is not enough.
+
+Test sequence after provisioning:
+1. Publish a plain-text marker through the browser file manager.
+2. Confirm the assigned `.babihost.com` URL works on plain HTTP with no redirect or challenge.
+3. Resolve its IPv4 and test that IP with a synthetic Host header from an external runner.
+4. Reject if the server returns a default error page, HTTPS redirect, bot challenge, or wrong marker.
+
+Other candidates:
+- x10Hosting currently states on its live signup page that free signups are unavailable during scheduled maintenance; reject for tonight.
+- CWP (`cwpsite.com`) claims no-card free hosting, but its public page identifies the site as built on 2026-12-20 and provides no independent hosting history or HTTP/Host-header guarantees; do not rely on it for a deadline-sensitive test.
+- Existing InfinityFree and GoogieHost candidates remain poor fits due to prior verification/interstitial concerns.
+
+No Wii DNS changes until all external HTTP tests pass.
