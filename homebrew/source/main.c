@@ -25,7 +25,8 @@ static const char *home_items[] = {
     "System diagnostics",
     "SD card status",
     "Theme preview",
-    "About Wii DNSploit"
+    "About Wii DNSploit",
+    "FAT32 Formatter (SD / USB)"
 };
 static const int home_count = sizeof(home_items) / sizeof(home_items[0]);
 
