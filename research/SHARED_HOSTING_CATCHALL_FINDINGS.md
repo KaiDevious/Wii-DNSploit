@@ -141,6 +141,26 @@ A provider may let a customer access a website using its assigned server IP or a
 - Apache default-vhost behavior: https://httpd.apache.org/docs/current/en/vhosts/examples.html
 
 
+
+## Additional shared-host candidate: Hostveil (2026-12-21)
+
+Hostveil advertises a $0 shared plan with one hosted domain, FTP/file-manager access, 1 GB storage, and 5 GB monthly traffic. Its public plan page does not describe a server-level default virtual host, arbitrary Host-header routing, or the ability to assign the account as the default site for an IPv4 listener.
+
+- https://hostveil.com/free-web-hosting.html
+
+Decision: not verified and not worth creating an account for yet. The "one hosted domain" feature is normal domain-based hosting and does not answer the catch-all requirement. It could only be reconsidered if support explicitly confirms that requests for an unattached hostname on the shared IPv4 address are routed into this account's document root over plain HTTP port 80.
+
+## Clarification: what a valid provider must expose
+
+Apache's documented behavior is precise: for an address/port already hosting name-based virtual hosts, an unmatched Host header goes to the primary (first-configured) name-based virtual host. A wildcard _default_ vhost does not override an address/port already used by name-based vhosts. Therefore the provider must either:
+
+1. make our account the primary/default name-based vhost for the relevant public IPv4:80 listener; or
+2. give us a dedicated public IPv4 address where our site is the only/default vhost.
+
+A provider's generic server welcome page, "default domain" redirect, parked domain feature, wildcard subdomain, or direct-IP preview is not sufficient unless the response body is our marker page for Host: cfh.wapp.wii.com.
+
+- Apache documentation: https://httpd.apache.org/docs/current/en/vhosts/examples.html
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
