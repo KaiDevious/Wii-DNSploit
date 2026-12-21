@@ -381,3 +381,30 @@ Other candidates:
 - Existing InfinityFree and GoogieHost candidates remain poor fits due to prior verification/interstitial concerns.
 
 No Wii DNS changes until all external HTTP tests pass.
+
+
+## Replacement for broken GIWS: TinkerHost (2026-12-20)
+
+GIWS reported broken by user; remove it from the active shortlist.
+
+TinkerHost is the next candidate to try:
+- Official site advertises automatic activation in minutes, free hosting, free subdomains, no ads injected into hosted sites, and free SSL.
+- Free plan supports .htaccess and an online file manager (official free-hosting page).
+- Provider documentation explains HTTPS forcing as an optional .htaccess/site configuration rather than stating it is globally mandatory.
+- Important limitation: TinkerHost says free subdomains are only for use with TinkerHost free hosting; they cannot be redirected to an external service. This does not itself prove arbitrary Host-header requests will be accepted by its shared-hosting origin.
+- Free subdomain SSL auto-renew is documented; HTTP behavior still needs a direct test.
+
+Official sources:
+- https://www.tinkerhost.net/
+- https://tinkerhost.net/free
+- https://community.tinkerhost.net/forum/d/9-how-to-force-traffic-to-https
+- https://community.tinkerhost.net/forum/d/322-how-to-redirect-tinkerhost-domain-to-my-vps
+
+Candidate status: **unverified; suitable for quick marker-page testing, not approved for Wii DNS**.
+
+After signup, publish marker.txt using the browser file manager. Test HTTP without following redirects, then resolve the assigned hostname and test its IPv4 with a synthetic Host header from an external runner. If there is an HTTPS redirect, challenge, or unmatched-host error, reject. Never test the production Nintendo hostname or change Wii DNS before all checks pass.
+
+Other alternatives checked:
+- x10Hosting remains unavailable for new free signups due to scheduled maintenance.
+- AeonFree's own support forum confirms its free-hosting browser-verification system blocks automated/external requests unless JavaScript and cookies work; unsuitable for this Wii compatibility test.
+- Pagey can publish static pages instantly, including anonymous uploads, but its public documentation does not establish plain HTTP or arbitrary Host-header behavior; not promoted over TinkerHost for this test.
