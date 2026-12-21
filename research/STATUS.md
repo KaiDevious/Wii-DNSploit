@@ -5,22 +5,28 @@
 - Original Nintendo Wii
 - System Menu 4.3
 - Wi-Fi
-- No hardware modifications
+- No hardware modifications planned
 
-## Current phase: 1 — DNS infrastructure
+## Current phase: controlled DNS observation
 
-- [x] Repository created.
-- [x] Initial project documentation.
-- [ ] DNS resolver prototype.
-- [ ] Automated resolver tests.
-- [ ] Select a free hosting platform that explicitly supports inbound DNS over UDP and TCP port 53.
-- [ ] Verify Wii DNS behavior on a controlled test domain.
-- [ ] Research a safe, documented homebrew entry point.
+- [x] Repository and research structure.
+- [x] Loopback-only DNS resolver prototype with an explicit client allowlist.
+- [x] Automated tests for resolver behavior and safety validation.
+- [x] DNS query-log fingerprinting and aggregate report comparison.
+- [x] GitHub Pages research control center deployed.
+- [x] Repeatable System Menu / Internet Channel observation matrix documented.
+- [ ] Collect real Wii baseline and service DNS captures.
+- [ ] Reproduce any observed network differences across repeated runs.
+- [ ] Research a safe, documented homebrew entry point using verified evidence.
 
 ## Important distinction
 
-A DNS redirect is not code execution. A DNS-assisted exploit requires a separate, independently verified vulnerability or entry point. No exploit is currently implemented or claimed working.
+A DNS redirect is not code execution. A DNS-assisted chain requires a separate, independently verified vulnerability or supported entry point. No Wii exploit is currently implemented or claimed working.
 
 ## Hosting gate
 
-Do not deploy as a public recursive resolver. Before any public deployment, verify provider policy, static addressing, inbound UDP/TCP 53, client restrictions, abuse controls, and cost limits. Free web hosting alone is not sufficient for authoritative/recursive DNS service.
+The current resolver is deliberately restricted to loopback and a non-standard test port. It is not a public DNS endpoint. Do not deploy as a public recursive resolver. Any future external DNS service requires a provider that explicitly supports inbound UDP and TCP port 53, plus client restrictions, abuse controls, provider-policy review, and verified cost limits.
+
+## Evidence standard
+
+Treat domain names as observations, not exploit leads by themselves. Keep raw logs private, redact unrelated client information before sharing, and repeat tests before treating a difference as reproducible.
