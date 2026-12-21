@@ -20,15 +20,15 @@ The repository contains an early Wii homebrew application scaffold and a CI-buil
 
 See [FAT32_FORMATTER.md](../research/FAT32_FORMATTER.md) for the current device-inspection prototype, library research, and write-safety gates.
 
-The main-menu item now opens a read-only SD/USB sector-0 inspection prototype. It checks MBR signatures and reports basic primary-partition metadata. It does not format anything, parse GPT, or determine verified full-device capacity; hardware testing is still required. libogc currently selects the first supported USB mass-storage device, so disconnect other USB drives during inspection. This is not a safe target-selection mechanism for future formatting. A real implementation needs a verified Wii-compatible FAT32 formatting and, if needed, partitioning library; libfat mounting support alone is not a formatter.
+The main-menu item opens a read-only SD partition preview and a guarded FAT32 formatter prototype. The SD writer formats only an existing single MBR primary partition, verifies the final partition LBA, rebuilds FAT32 metadata, updates the partition type, and checks that libfat can remount it. It does not repartition, parse GPT, or establish physical-card capacity beyond the MBR partition extent. Destructive writes are compile-time locked until read-only detection and target selection pass real-Wii hardware tests. USB formatting is disabled because libogc currently selects the first supported USB mass-storage device/LUN without a safe identity picker.
 
-Implementation order:
-1. Read-only enumeration of SD and USB block devices.
-2. Read-only partition-table and capacity inspection, with clear device identity.
-3. Reject unknown, malformed, multi-target-ambiguous, or unsupported layouts.
-4. Only after the inspection layer is proven: explicit device selection, a second destructive confirmation naming that device and capacity, safe unmount, formatting, remount, and verification.
+Implementation and validation status:
+1. SD read-only MBR preview and final-LBA check are implemented; real-Wii testing is pending.
+2. A single-partition FAT32 metadata writer and final confirmation flow are implemented but destructive writes are locked by `DNSA_FORMATTER_WRITE_ENABLED 0`.
+3. Enable SD writes only after the preview, bounds checks, and confirmation UI are hardware-tested.
+4. USB requires reliable device/LUN identification and an explicit selector before any write path is added.
 
-Never target Wii NAND or an unselected device. Do not add raw writes until device identification and partition handling are reviewed and tested.
+Never target Wii NAND or an unselected device. The current formatter prototype has not formatted real media.
 
 ## Shared contracts
 
