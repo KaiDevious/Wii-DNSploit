@@ -1,0 +1,50 @@
+name: str2hax build check
+
+on:
+  push:
+    paths:
+      - "vendor/str2hax/**"
+      - ".github/workflows/str2hax-build.yml"
+  pull_request:
+    paths:
+      - "vendor/str2hax/**"
+      - ".github/workflows/str2hax-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-components:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Wii PowerPC toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-powerpc-eabi binutils-powerpc-eabi
+      - name: Build upstream chain builder
+        working-directory: vendor/str2hax
+        run: |
+          gcc -Wall -Wextra -O2 chain_builder.c -o chain_builder
+          ./chain_builder
+          test -s chain.bin
+      - name: Build upstream PowerPC loader
+        working-directory: vendor/str2hax/loader
+        run: make V=1
+      - name: Build upstream loader stub
+        working-directory: vendor/str2hax
+        run: |
+          powerpc-eabi-gcc -m32 -Wall -W -O2 -ffreestanding -mno-eabi -mno-sdata -mcpu=750 -c loaderstub.s -o loaderstub.o
+          powerpc-eabi-ld -T loaderstub.lds loaderstub.o -o loaderstub.elf
+          powerpc-eabi-objcopy -O binary loaderstub.elf loaderstub.bin
+          test -s loaderstub.bin
+      - name: Upload build components
+        uses: actions/upload-artifact@v4
+        with:
+          name: str2hax-build-components
+          path: |
+            vendor/str2hax/chain.bin
+            vendor/str2hax/loader/loader.bin
+            vendor/str2hax/loaderstub.bin
+          if-no-files-found: error
