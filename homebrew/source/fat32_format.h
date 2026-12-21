@@ -5,6 +5,9 @@
 #include <stddef.h>
 #include <ogc/disc_io.h>
 
+/* Keep destructive writes disabled until the read-only path is hardware-tested. */
+#define DNSA_FORMATTER_WRITE_ENABLED 0
+
 typedef struct {
     sec_t partition_start;
     sec_t partition_sectors;
