@@ -1,0 +1,35 @@
+name: Test Cloudflare Worker HTTP ingress
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-http-ingress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare plain HTTP and HTTPS responses
+        shell: bash
+        run: |
+          set +e
+          for scheme in http https; do
+            url="${scheme}://wii-dnsploit.kssteele87.workers.dev/http-test/"
+            echo "===== $url ====="
+            curl --silent --show-error --location --max-redirs 5 --max-time 20 \
+              --dump-header "${scheme}-headers.txt" \
+              --output "${scheme}-body.html" \
+              --write-out 'final_status=%{http_code}\nfinal_url=%{url_effective}\nredirects=%{num_redirects}\nremote_ip=%{remote_ip}\n' \
+              "$url"
+            echo "--- response headers (first 30 lines) ---"
+            sed -n '1,30p' "${scheme}-headers.txt"
+            echo "--- marker check ---"
+            if grep -qi 'Wii DNSploit HTTP Test' "${scheme}-body.html"; then
+              echo "marker=FOUND"
+            else
+              echo "marker=NOT_FOUND"
+              head -c 500 "${scheme}-body.html" || true
+              echo
+            fi
+          done
