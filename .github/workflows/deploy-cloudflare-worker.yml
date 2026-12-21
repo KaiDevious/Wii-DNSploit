@@ -1,0 +1,60 @@
+name: Deploy Wii DNSploit Cloudflare Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - ".github/workflows/deploy-cloudflare-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-worker-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify Cloudflare credentials are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || {
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret."
+            exit 1
+          }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || {
+            echo "::error::Add the CLOUDFLARE_ACCOUNT_ID repository secret."
+            exit 1
+          }
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+
+      - name: Verify deployed endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://wii-dnsploit.kssteele87.workers.dev"
+
+          curl --fail --silent --show-error "$base/health" | tee health.json
+          grep -q '"ok": true' health.json
+
+          curl --fail --silent --show-error "$base/http-test/" | tee http-test.html
+          grep -q 'Wii DNSploit HTTP Test' http-test.html
+
+          echo "Worker deployment and HTTP smoke tests passed."
