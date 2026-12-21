@@ -78,6 +78,26 @@
       "name": "60 FPS target",
       "status": "research",
       "constraint": "Game-dependent; no global guarantee"
+    },
+    {
+      "id": "fat32-formatter",
+      "name": "DNSA FAT32 formatter for SD cards and USB drives",
+      "status": "research",
+      "targets": [
+        "SD",
+        "USB"
+      ],
+      "destructive": true,
+      "requirements": [
+        "explicit target selection",
+        "capacity and partition layout display",
+        "second confirmation before formatting",
+        "safe unmount and post-format verification",
+        "refuse ambiguous or unsupported layouts"
+      ],
+      "forbiddenTargets": [
+        "Wii NAND"
+      ]
     }
   ],
   "storage": {
