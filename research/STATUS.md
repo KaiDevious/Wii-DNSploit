@@ -20,7 +20,8 @@
 - [ ] Capture exact EULA DNS query type/status and HTTP request details (not currently visible in the user's log view).
 - [x] Document harmless controlled-host HTTP delivery architecture and pass criteria in [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md).
 - [x] Research free hosting candidates and document the TCP/80, redirect, stable-address, and original Host-header requirements; VPSFree.io ruled out; AeonFree identified as next candidate (signup challenge and HTTP behavior unverified; do not enable its optional Cloudflare CDN); x10Hosting temporarily unavailable due paused free signups; GoogieHost rejected due Cloudflare protection; ByetHost/HOKAS deprioritized due browser verification interstitials; InfinityFree deprioritized after user's Cloudflare verification failure (see [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md)).
-- [ ] Select a project-controlled hostname and verify a plain-HTTP host on TCP port 80 that serves the expected page for the rewritten Host header before any Wii DNS rewrite.
+- [x] Test Cloudflare Workers and AwardSpace with the original EULA Host header; both fail routing (Worker 409/error 1001; AwardSpace Apache 404). Neither is a viable endpoint; see [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md).
+- [ ] Find and verify a different plain-HTTP host on TCP/80 that accepts the controlled test Host header before any Wii DNS rewrite.
 - [ ] Run a harmless marker-page request from the Wii using only the controlled hostname.
 - [ ] Reproduce any observed network differences across repeated runs.
 - [x] Identify and vendor the documented str2hax EULA entry-point implementation.
@@ -40,7 +41,7 @@
 
 
 
-- [x] Review Cloudflare Workers HTTP ingress versus Pages HTTPS behavior and document why workers.dev does not solve the unrelated original Host-header routing requirement; see [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md). No Wii DNS changes made.
+- [x] Review Cloudflare Workers HTTP ingress versus Pages HTTPS behavior; experimentally verify that workers.dev and AwardSpace do not route the original Host header. See [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md). No Wii DNS changes made.
 
 ## Homebrew build status
 
