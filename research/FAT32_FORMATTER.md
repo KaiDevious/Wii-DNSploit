@@ -35,7 +35,7 @@ References:
 ## Supported layout and limits
 
 - Sector size is fixed at 512 bytes.
-- Exactly one ordinary MBR primary partition is supported.
+- Exactly one ordinary MBR primary partition is supported; accepted source types are common FAT/FAT32 and exFAT/NTFS MBR type codes (0x06, 0x07, 0x0B, 0x0C, 0x0E). EFI, Linux, unknown, extended, and GPT types are refused.
 - The partition must start at or after LBA 2048 and contain at least 4,194,304 sectors (2 GiB) for the selected 32 KiB cluster geometry.
 - The MBR's partition extent supplies the format boundary; the final LBA must also be readable.
 - The formatter preserves the partition start and sector count and changes only its partition-type byte after volume metadata is written.
