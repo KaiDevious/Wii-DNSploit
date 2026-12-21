@@ -1,50 +1,59 @@
-# DNSA FAT32 formatter research
+# DNSA FAT32 formatter research and prototype
 
-## Current implementation boundary
+## Current implementation
 
-The homebrew application has a read-only sector-0 inspection prototype for the Wii SD interface and the libogc USB mass-storage interface. It reads the first 512-byte sector, checks for the MBR signature, and reports primary partition entry metadata. It does not mount USB volumes, parse GPT, determine full device capacity, or write sectors. This inspection is a prototype and still needs hardware validation.
+The homebrew application now contains a FAT32 formatting prototype in:
 
-The Wii SD interface is exposed by libogc as `__io_wiisd` through `sdcard/wiisd_io.h`. USB mass storage is exposed as `__io_usbstorage` through `ogc/usbstorage.h`. Both are `DISC_INTERFACE`-style block interfaces. USB startup performs USB host and mass-storage initialization; the storage interface can enumerate a mass-storage device and read sectors. The current libogc interface selects the first supported mass-storage device/LUN it finds; it does not provide a user-facing identity picker in this prototype. Disconnect other USB drives during inspection. Never treat this scan as safe device selection for formatting.
+- `homebrew/source/fat32_format.h`
+- `homebrew/source/fat32_format.c`
+- `homebrew/source/main.c`
+
+The implementation is deliberately limited to the Wii SD slot and an existing MBR containing exactly one ordinary primary partition. It formats that existing partition; it does not create, resize, or move partitions. It rejects GPT protective MBRs, extended partitions, multiple partitions, malformed entries, invalid boot flags, undersized volumes, arithmetic overflow, and an unreadable final partition sector.
+
+The SD preflight reports the partition's size from its MBR sector count, starting LBA, and intended FAT32 geometry. This is **partition capacity**, not a verified physical-card capacity or a hardware serial-number identity. Before any future write, the code re-reads sector 0 and checks that the selected partition start, length, and original type still match the preview; it also re-reads the final partition sector and recomputes the FAT32 geometry.
+
+The formatter constructs a FAT32 volume with 512-byte sectors, 32 KiB clusters, 32 reserved sectors, two FAT copies, a root directory cluster, FSInfo, and a backup boot sector. It updates the existing MBR partition type to FAT32 LBA (0x0C) only after writing the volume structures. It then reads the metadata back and asks libfat to remount the volume as a final filesystem check.
+
+**Destructive writes are currently compile-time locked** by `DNSA_FORMATTER_WRITE_ENABLED 0` in `fat32_format.h`. The code compiles, but the current DOL cannot erase or format media. Do not change the gate until read-only SD detection and target selection have passed real-Wii hardware testing. No real formatting has been performed.
+
+USB formatting is not enabled. libogc's current `__io_usbstorage` interface selects the first supported mass-storage device/LUN and this project does not yet have a reliable user-facing USB device identity/selection mechanism. A USB preview or first-device scan is not sufficient authorization to write.
+
+## Storage interfaces and library findings
+
+The Wii SD interface is exposed by libogc as `__io_wiisd` through `sdcard/wiisd_io.h`. USB mass storage is exposed as `__io_usbstorage` through `ogc/usbstorage.h`. Both use the `DISC_INTERFACE` block-device abstraction with sector read/write callbacks.
+
+The devkitPro libfat `fat.h` API provides startup, mount, and unmount functions. Its public API does not expose an `f_mkfs()` formatter. DNSA therefore has a small, explicitly scoped FAT32 metadata writer rather than relying on a nonexistent libfat formatting API.
 
 References:
 - [libogc SD interface header](https://github.com/devkitPro/libogc/blob/master/gc/sdcard/wiisd_io.h)
-- [libogc USB storage interface header](https://github.com/devkitPro/libogc/blob/master/gc/ogc/usbstorage.h)
+- [libogc block-device interface](https://github.com/devkitPro/libogc/blob/master/gc/ogc/disc_io.h)
+- [libogc USB storage interface](https://github.com/devkitPro/libogc/blob/master/gc/ogc/usbstorage.h)
 - [libogc USB storage implementation](https://github.com/devkitPro/libogc/blob/master/libogc/usbstorage.c)
-- [libogc project](https://github.com/devkitPro/libogc)
+- [devkitPro libfat public API](https://github.com/devkitPro/libfat/blob/master/include/fat.h)
+- [devkitPro libfat partition parser](https://github.com/devkitPro/libfat/blob/master/source/partition.c)
 
-## Partition inspection rules
+## Supported layout and limits
 
-- Sector reads are read-only and must use an aligned buffer.
-- MBR signature is checked at byte offsets 510-511.
-- At most four primary MBR entries are inspected.
-- GPT protective MBR (type 0xEE) is identified but GPT is not parsed.
-- Extended partition entries are flagged as unsupported.
-- Invalid or unclear layouts must be refused by any future formatter.
-- A valid MBR signature with no partition entries is reported as unclassified; it may be superfloppy media or unpartitioned media.
-- Partition start and length are reported as sectors only. They are not presented as verified physical device capacity.
+- Sector size is fixed at 512 bytes.
+- Exactly one ordinary MBR primary partition is supported.
+- The partition must start at or after LBA 2048 and contain at least 4,194,304 sectors (2 GiB) for the selected 32 KiB cluster geometry.
+- The MBR's partition extent supplies the format boundary; the final LBA must also be readable.
+- The formatter preserves the partition start and sector count and changes only its partition-type byte after volume metadata is written.
+- GPT, extended/logical partitions, multiple primary partitions, superfloppy media, unpartitioned media, malformed entries, and unclear bounds are refused.
+- The formatter does not securely erase old data; it rebuilds filesystem metadata and the root cluster only.
+- No Wii NAND interface or target is included.
 
-The current inspector is intentionally conservative. It does not infer a device's complete capacity from partition extents and does not claim to support every SD card, USB enclosure, or partition scheme.
+## Safety gates before enabling writes
 
-## Formatter-library research
+1. Test the read-only SD slot detection and partition preview on the actual Wii with known media.
+2. Verify that the displayed partition size, start LBA, MBR type, and final-LBA read are correct for the user's SDXC card.
+3. Review the preview and final-confirmation UI on hardware; the final prompt must clearly name the SD target and partition size.
+4. Keep the compile-time write lock disabled until those tests pass.
+5. Recheck the MBR partition identity and geometry immediately before writes.
+6. Unmount the selected SD volume before raw sector writes.
+7. Format only the existing selected partition, then read metadata back and remount through libfat.
+8. On any failed write or verification, report an incomplete format and never claim success.
+9. Keep USB disabled until unique device/LUN identity and explicit target selection are implemented and tested.
+10. Never expose Wii NAND as a formatter target.
 
-ChaN's FatFs documents an `f_mkfs` API that can create FAT volumes. Its documented options include FAT32 and SFD (super-floppy) modes. The documentation also distinguishes formatting an existing mapped partition from creating a whole-drive partition table, and notes that `f_fdisk` is a separate partitioning function when multiple-partition support is enabled.
-
-This is promising research, not an implementation decision. The Wii project currently uses libfat, a different integration layer; do not assume its bundled FatFs-derived code exports `f_mkfs` or that the on-disk driver exposes the required disk-format hooks. Before adoption, inspect the exact libfat revision and build configuration, verify the API symbols and configuration, check sector-size and LBA constraints, and preserve the relevant license notices.
-
-References:
-- [FatFs f_mkfs documentation](https://elm-chan.org/fsw/ff/doc/mkfs.html)
-- [FatFs application note and license](https://elm-chan.org/fsw/ff/doc/appnote.html)
-- [devkitPro libfat source repository](https://github.com/devkitPro/libfat)
-
-## Safety gate before any write support
-
-1. Hardware-test read-only SD and USB detection against known media.
-2. Add reliable device capacity reporting and complete partition-table parsing, or explicitly limit supported layouts.
-3. Reject GPT, extended partitions, multiple partitions, unsupported sector sizes, malformed tables, and ambiguous devices until deliberately supported and tested.
-4. Verify exact device identity and selected partition immediately before any write.
-5. Require a second confirmation that names the selected device and warns that all data will be erased.
-6. Ensure the selected volume is unmounted and no file handles remain open.
-7. Format only the selected removable device/partition, then remount and verify.
-8. Never expose Wii NAND as a target.
-
-No formatter write path is implemented or enabled.
+The current state is a compiled prototype, not a hardware-verified formatter.
