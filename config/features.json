@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "project": "Wii DNSploit",
+  "statusLegend": [
+    "planned",
+    "research",
+    "prototype",
+    "verified"
+  ],
+  "features": [
+    {
+      "id": "menu-switcher",
+      "name": "Custom menu switcher",
+      "status": "planned"
+    },
+    {
+      "id": "themes",
+      "name": "Custom themes with preview and recovery",
+      "status": "planned"
+    },
+    {
+      "id": "startup-sound",
+      "name": "Optional custom startup sound",
+      "status": "planned"
+    },
+    {
+      "id": "performance",
+      "name": "Measured menu performance optimization",
+      "status": "planned"
+    },
+    {
+      "id": "devkit-menu",
+      "name": "DevKit Menu",
+      "status": "planned",
+      "shortcut": "A+1+2+DOWN+B"
+    },
+    {
+      "id": "kai-mod-menu",
+      "name": "Kai's Mod Menu",
+      "status": "planned",
+      "shortcut": "A+1+2+UP+B",
+      "owner": "KaiDevious"
+    },
+    {
+      "id": "browser",
+      "name": "Lightweight homebrew browser/portal",
+      "status": "research"
+    },
+    {
+      "id": "sd-downloads",
+      "name": "SD-first download manager",
+      "status": "planned"
+    },
+    {
+      "id": "internal-storage",
+      "name": "Optional supported internal-storage adapter",
+      "status": "research"
+    },
+    {
+      "id": "emulation-older",
+      "name": "Older-system emulation integrations",
+      "status": "research"
+    },
+    {
+      "id": "emulation-newer",
+      "name": "Newer-console emulation",
+      "status": "research",
+      "constraint": "Most modern consoles are beyond original Wii hardware"
+    },
+    {
+      "id": "native-2k-4k",
+      "name": "Native 2K/4K rendering",
+      "status": "research",
+      "constraint": "Not supported by original Wii video hardware"
+    },
+    {
+      "id": "60fps",
+      "name": "60 FPS target",
+      "status": "research",
+      "constraint": "Game-dependent; no global guarantee"
+    }
+  ],
+  "storage": {
+    "default": "SD",
+    "internalStorageOptIn": true,
+    "autoExecuteDownloads": false
+  },
+  "safety": {
+    "requireChecksumWhenAvailable": true,
+    "requireUserConfirmationBeforeLaunch": true,
+    "recoveryMode": true
+  }
+}
