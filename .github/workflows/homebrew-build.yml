@@ -1,0 +1,44 @@
+name: Wii DNSploit homebrew build
+
+on:
+  push:
+    paths:
+      - "homebrew/**"
+      - ".github/workflows/homebrew-build.yml"
+  pull_request:
+    paths:
+      - "homebrew/**"
+      - ".github/workflows/homebrew-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-homebrew:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Wii DOL in devkitPro container
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" \
+            -w /work/homebrew \
+            devkitpro/devkitppc:latest \
+            bash -lc '
+              set -euxo pipefail
+              export DEVKITPRO=/opt/devkitpro
+              export DEVKITPPC="$DEVKITPRO/devkitPPC"
+              export PATH="$DEVKITPPC/bin:$PATH"
+              test -f "$DEVKITPPC/wii_rules"
+              command -v powerpc-eabi-gcc
+              make clean
+              make
+              test -s boot.dol
+            '
+      - name: Upload bootable homebrew application
+        uses: actions/upload-artifact@v4
+        with:
+          name: wii-dnsploit-homebrew
+          path: homebrew/boot.dol
+          if-no-files-found: error
