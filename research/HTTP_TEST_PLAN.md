@@ -115,3 +115,21 @@ Evidence:
 - AwardSpace marker page was manually verified by the user at http://kaideviouswiisploit.scienceontheweb.net/http-test.html.
 
 **Decision:** Retire both as candidates for this specific routing requirement. Do not repeat the same tests, do not purchase AwardSpace DNS features, and do not change the Wii's DNS. The remaining research question is whether a free, public IPv4 HTTP endpoint can be configured to accept a controlled arbitrary Host header without becoming an open proxy. Any proxy must have a strict allowlist and must only serve the project's harmless static test content.
+
+
+## Additional free VPS candidates reviewed (2026-12-20)
+
+| Provider | Published free-tier details | Assessment for this project |
+|---|---|---|
+| Simafri Free VPS | No card; root access; public IPv6; IPv4 websites are delivered through the provider's front end under the customer's own domain. | Not a match for arbitrary original Host routing: the public IPv4 front end is documented as serving websites under the supplied domain, not as a raw public IPv4 listener accepting arbitrary Host values. Also requires a domain and TXT ownership proof for domains not purchased there. |
+| GratisVPS | Advertises 2 vCPU, 2 GB RAM, 40 GB NVMe, one year free, shared IPv4/IPv6, email-only signup. | **Do not prioritize signup.** Public material does not document port forwarding or whether TCP/80 can be allocated on the shared IPv4. Trustpilot currently shows 1.8/5 from 18 reviews, with 94% one-star reviews; some recent reviews allege account blocking during activation. Reviews are user-generated and not proof, but the risk plus missing network details makes this a poor next step. |
+| TheUltraHost free student VPS | Advertises KVM/root, IPv6 /64, 20 forwarded IPv4 ports, 1 GB RAM, and 250 GB/month. Requires student verification by academic email or student ID; keep-alive every 30 days. Its published acceptable-use summary prohibits public proxies. | Not a fit to pursue without student eligibility and clarification of whether a forwarded port can specifically use external TCP/80. Its no-public-proxy rule also rules out using it as a general-purpose forwarding proxy. A direct static marker server might be distinct from a proxy, but the port mapping and policy must be confirmed first. |
+
+Sources:
+- Simafri offer and IPv4 front-end architecture: https://www.simafri.com/en/free-vps/
+- GratisVPS offer and shared IP specifications: https://gratisvps.net/
+- GratisVPS customer-review snapshot (unverified user reviews): https://www.trustpilot.com/review/gratisvps.net
+- TheUltraHost free VPS terms and network limits: https://theultrahost.com/free-vps
+- TheUltraHost student verification: https://theultrahost.com/students
+
+**Current conclusion:** No researched free provider is presently verified to give this project an IPv4 TCP/80 listener that accepts the original Host header. Do not sign up for GratisVPS or TheUltraHost just to test an unverified assumption. The next useful step is to identify a provider with explicit port-forwarding documentation for external TCP/80, or a legitimate free IPv4 VM with unrestricted inbound web ports; then test with a harmless, fixed-response virtual host (not a general-purpose proxy). Keep Wii DNS unchanged.
