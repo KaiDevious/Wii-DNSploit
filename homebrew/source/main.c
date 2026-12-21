@@ -17,6 +17,7 @@ typedef enum {
 static Screen screen = SCREEN_HOME;
 static int selection = 0;
 static int detail_return_selection = 0;
+static Screen detail_return_screen = SCREEN_HOME;
 static const char *detail_title = "";
 static const char *detail_text = "";
 
@@ -63,6 +64,8 @@ static void clear_screen(void) {
 }
 
 static void show_detail(const char *title, const char *text) {
+    detail_return_screen = screen;
+    detail_return_selection = selection;
     screen = SCREEN_DETAIL;
     detail_title = title;
     detail_text = text;
@@ -234,7 +237,7 @@ int main(void) {
                 draw_current();
             }
         } else if (screen == SCREEN_DETAIL && (pressed & WPAD_BUTTON_B)) {
-            screen = screen == SCREEN_DETAIL ? SCREEN_HOME : screen;
+            screen = detail_return_screen;
             selection = detail_return_selection;
             draw_current();
         }
