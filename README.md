@@ -2,7 +2,7 @@
 
 A research project for the original Nintendo Wii (System Menu 4.3) focused on DNS-assisted homebrew discovery, network compatibility, and reproducible testing.
 
-> **Status:** early research / infrastructure prototype. This repository does not currently contain a Wii exploit or a working homebrew launcher.
+> **Status:** early research / infrastructure prototype. This repository does not currently contain a verified Wii DNS endpoint, a tested exploit chain, or a working custom homebrew environment.
 
 ## Project goals
 
@@ -11,7 +11,16 @@ A research project for the original Nintendo Wii (System Menu 4.3) focused on DN
 - Redirect only explicitly configured test hostnames.
 - Preserve normal DNS resolution for all other names.
 - Research Wii network behavior and document verified findings.
-- Test against emulators and controlled test domains before using a physical console.
+- Validate the existing str2hax EULA entry-point implementation separately from the planned Wii DNSploit homebrew environment.
+
+## Planned Wii DNSploit features
+
+The post-entry-point feature plan includes a custom home menu and menu switcher, custom themes, optional startup sound, performance/stability work, DevKit Menu, Kai's Mod Menu, a lightweight browser, SD-first downloads, optional supported internal-storage saving, and emulator integrations.
+
+- DevKit Menu shortcut: **A + 1 + 2 + DOWN + B**
+- Kai's Mod Menu shortcut: **A + 1 + 2 + UP + B** (also accessible from the main menu)
+
+These are planned features, not implemented claims. The original Wii cannot natively render 2K/4K output; external scalers can upscale its signal but do not make games render at those resolutions. 60 FPS and emulator compatibility are game/system-dependent. See [research/FEATURE_ROADMAP.md](research/FEATURE_ROADMAP.md) and [homebrew/README.md](homebrew/README.md).
 
 ## Important technical boundary
 
@@ -23,7 +32,9 @@ The project will not claim an exploit works until it has been reproduced and doc
 
 - `dns/` — configurable DNS test resolver.
 - `vendor/str2hax/` — complete upstream str2hax source and assets, pinned to Fullmetal5 commit `44b0eda1fc8af55759e62fa8ca5789b319d244be` under GPL-3.0.
-- `research/` — protocol notes, exploit references, and test plans.
+- `research/` — protocol notes, exploit references, feature roadmap, and test plans.
+- `homebrew/` — planned homebrew architecture and module boundaries.
+- `config/features.json` — machine-readable feature plan.
 - `tests/` — automated tests.
 - `.github/workflows/` — CI checks.
 
@@ -53,4 +64,4 @@ Use only on consoles and networks you own or are authorized to test. Do not redi
 
 ## Status
 
-See [research/STATUS.md](research/STATUS.md), [research/TEST_PLAN.md](research/TEST_PLAN.md), and the [vendored str2hax implementation](vendor/str2hax/README.WII-DNSPLOIT.md). The imported entry point is upstream code, not a newly discovered exploit.
+See [research/STATUS.md](research/STATUS.md), [research/TEST_PLAN.md](research/TEST_PLAN.md), [research/FEATURE_ROADMAP.md](research/FEATURE_ROADMAP.md), and the [vendored str2hax implementation](vendor/str2hax/README.WII-DNSPLOIT.md). The imported entry point is upstream code, not a newly discovered exploit.
