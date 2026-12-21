@@ -91,3 +91,27 @@ jobs:
           done
 
           echo "Plain HTTP ingress returned both expected responses without redirects."
+
+      - name: Diagnose synthetic original Host header (non-blocking)
+        shell: bash
+        run: |
+          set -u
+          url="https://wii-dnsploit.kssteele89.workers.dev/health"
+          headers="$(mktemp)"
+          body="$(mktemp)"
+          echo "Sending a request to the project's Worker URL with a synthetic Host header."
+          echo "The destination remains workers.dev; this does not contact Nintendo's host."
+          status="$(curl --silent --show-error --http1.1 --max-time 20 --dump-header "$headers" --output "$body" --write-out '%{http_code}' -H 'Host: cfh.wapp.wii.com' "$url" 2>curl-error.txt)" || curl_status=$?
+          curl_status="${curl_status:-0}"
+          echo "curl exit status: $curl_status"
+          echo "HTTP status: ${status:-000}"
+          echo "--- response headers ---"
+          cat "$headers"
+          echo "--- response body (first 40 lines) ---"
+          head -n 40 "$body"
+          if [ -s curl-error.txt ]; then
+            echo "--- curl diagnostic ---"
+            cat curl-error.txt
+          fi
+          echo "Diagnostic only: this step intentionally does not fail the deployment."
+          rm -f "$headers" "$body" curl-error.txt
