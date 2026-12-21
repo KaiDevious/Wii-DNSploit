@@ -37,3 +37,11 @@ Before implementing, confirm whether these buttons are intended on one Wii Remot
 ## Build status
 
 No homebrew executable is present in this scaffold. First select and verify the devkitPro/libogc toolchain, then add a minimal app with a controller-input test and SD read-only test before implementing system features.
+
+## Initial application scaffold
+
+The repository now includes `source/main.c` and a devkitPro Makefile. The first build target is a minimal Wii homebrew DOL that initializes video/text output, initializes Wii Remote input, attempts SD mounting through libfat, displays the planned module list, and exits on HOME.
+
+Build automation: [homebrew-build.yml](../.github/workflows/homebrew-build.yml). A successful CI build will produce a `boot.dol` artifact; it still must be tested on hardware before being called verified.
+
+This is deliberately not a system-menu replacement. It does not write NAND or automatically launch downloaded files. The menu entries are placeholders until their modules are implemented.
