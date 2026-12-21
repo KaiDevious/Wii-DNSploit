@@ -19,26 +19,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Wii PowerPC toolchain
+      - name: Build with the official devkitPro Wii/PowerPC container
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-powerpc-eabi binutils-powerpc-eabi
-      - name: Build upstream chain builder
-        working-directory: vendor/str2hax
-        run: |
-          gcc -Wall -Wextra -O2 chain_builder.c -o chain_builder
-          ./chain_builder
-          test -s chain.bin
-      - name: Build upstream PowerPC loader
-        working-directory: vendor/str2hax/loader
-        run: make V=1
-      - name: Build upstream loader stub
-        working-directory: vendor/str2hax
-        run: |
-          powerpc-eabi-gcc -m32 -Wall -W -O2 -ffreestanding -mno-eabi -mno-sdata -mcpu=750 -c loaderstub.s -o loaderstub.o
-          powerpc-eabi-ld -T loaderstub.lds loaderstub.o -o loaderstub.elf
-          powerpc-eabi-objcopy -O binary loaderstub.elf loaderstub.bin
-          test -s loaderstub.bin
+          docker run --rm \
+            -v "$PWD:/work" \
+            -w /work \
+            devkitpro/devkitppc:latest \
+            bash -lc '
+              set -euxo pipefail
+              apt-get update
+              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev
+              command -v powerpc-eabi-gcc
+              command -v powerpc-eabi-ld
+              command -v powerpc-eabi-objcopy
+              gcc -Wall -Wextra -O2 vendor/str2hax/chain_builder.c -o /tmp/chain_builder
+              cd vendor/str2hax
+              /tmp/chain_builder
+              test -s chain.bin
+              make -C loader V=1
+              powerpc-eabi-gcc -m32 -Wall -W -O2 -ffreestanding -mno-eabi -mno-sdata -mcpu=750 -c loaderstub.s -o loaderstub.o
+              powerpc-eabi-ld -T loaderstub.lds loaderstub.o -o loaderstub.elf
+              powerpc-eabi-objcopy -O binary loaderstub.elf loaderstub.bin
+              test -s loader/loader.bin
+              test -s loaderstub.bin
+            '
       - name: Upload build components
         uses: actions/upload-artifact@v4
         with:
