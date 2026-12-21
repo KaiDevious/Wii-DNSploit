@@ -8,13 +8,17 @@ This directory is reserved for the future Wii DNSploit homebrew environment. It 
 - `input/` — Wii Remote / Classic Controller input abstraction and shortcut detection.
 - `themes/` — theme manifest validation, preview, apply, and default restore.
 - `audio/` — optional startup sound playback; failures must not block boot.
-- `storage/` — SD-first file access, free-space checks, safe writes, and optional supported internal-storage adapter.
+- `storage/` — SD-first file access, free-space checks, safe writes, optional supported internal-storage adapter, and the DNSA FAT32 formatter for SD/USB media.
 - `downloads/` — download queue, cancellation, temporary files, path validation, and checksums.
 - `browser/` — lightweight browser/portal experiments, not a promise of modern browser compatibility.
 - `devkit-menu/` — diagnostics and developer tools.
 - `kai-mod-menu/` — opt-in per-title mod/plugin manager.
 - `emulators/` — isolated emulator launch integration and compatibility records.
 - `recovery/` — safe-mode configuration reset and rollback support.
+
+## FAT32 formatter (DNSA)
+
+The menu includes a clearly marked placeholder for a future FAT32 formatter covering SD cards and USB drives. It does not format anything yet. A real implementation needs a verified Wii-compatible FAT32 formatting/partitioning library; libfat mounting support alone is not a formatter. The formatter must identify the exact target, report capacity and partition layout, require explicit destructive confirmation, unmount cleanly, format only the selected removable volume, and verify the result. Refuse unsupported or ambiguous layouts. Never target internal NAND.
 
 ## Shared contracts
 
