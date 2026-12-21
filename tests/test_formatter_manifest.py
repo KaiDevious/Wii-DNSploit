@@ -54,3 +54,5 @@ def test_fat32_formatter_scope_and_write_gate():
     assert "is_supported_source_type" in source
     assert "build_plan(mbr, true" in source
     assert "fatMountSimple(\"sd\", &__io_wiisd)" in source
+    main_source = (ROOT / "homebrew" / "source" / "main.c").read_text(encoding="utf-8")
+    assert 'sd_ready = fatMountSimple("sd", &__io_wiisd);' in main_source
