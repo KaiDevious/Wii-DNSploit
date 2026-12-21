@@ -1,0 +1,10 @@
+{
+  "listen": "127.0.0.1",
+  "port": 5353,
+  "upstream": "1.1.1.1",
+  "upstream_port": 53,
+  "allowed_clients": ["127.0.0.1/32"],
+  "overrides": {
+    "test.wii-dnsploit.invalid.": "192.0.2.10"
+  }
+}
