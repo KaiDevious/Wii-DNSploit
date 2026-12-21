@@ -1,6 +1,6 @@
 # Homebrew architecture notes
 
-This directory is reserved for the future Wii DNSploit homebrew environment. It intentionally contains no fabricated executable or claimed working menu yet.
+The repository contains an early Wii homebrew application scaffold and a CI-built `boot.dol`. A successful CI build proves compilation and artifact packaging only; real Wii execution and controller/storage behavior still require hardware testing.
 
 ## Proposed modules
 
@@ -18,7 +18,15 @@ This directory is reserved for the future Wii DNSploit homebrew environment. It 
 
 ## FAT32 formatter (DNSA)
 
-The menu includes a clearly marked placeholder for a future FAT32 formatter covering SD cards and USB drives. It does not format anything yet. A real implementation needs a verified Wii-compatible FAT32 formatting/partitioning library; libfat mounting support alone is not a formatter. The formatter must identify the exact target, report capacity and partition layout, require explicit destructive confirmation, unmount cleanly, format only the selected removable volume, and verify the result. Refuse unsupported or ambiguous layouts. Never target internal NAND.
+The current main-menu item is a warning/placeholder for a future formatter covering SD cards and USB drives. It does not format anything. A real implementation needs a verified Wii-compatible FAT32 formatting and, if needed, partitioning library; libfat mounting support alone is not a formatter.
+
+Implementation order:
+1. Read-only enumeration of SD and USB block devices.
+2. Read-only partition-table and capacity inspection, with clear device identity.
+3. Reject unknown, malformed, multi-target-ambiguous, or unsupported layouts.
+4. Only after the inspection layer is proven: explicit device selection, a second destructive confirmation naming that device and capacity, safe unmount, formatting, remount, and verification.
+
+Never target Wii NAND or an unselected device. Do not add raw writes until device identification and partition handling are reviewed and tested.
 
 ## Shared contracts
 
@@ -36,16 +44,12 @@ Requested chords:
 - DevKit Menu: Wii Remote **A + 1 + 2 + Down + B**.
 - Kai's Mod Menu: Wii Remote **A + 1 + 2 + Up + B**.
 
-Before implementing, confirm whether these buttons are intended on one Wii Remote, whether B is held as the trigger or part of the chord, and whether the shortcut should work from the Home Menu only. Provide on-screen access regardless of shortcut.
+Confirm exact chord semantics during hardware testing. Provide on-screen access regardless of shortcut.
 
-## Build status
+## Build and test status
 
-No homebrew executable is present in this scaffold. First select and verify the devkitPro/libogc toolchain, then add a minimal app with a controller-input test and SD read-only test before implementing system features.
+The devkitPro/libogc build workflow successfully compiles and uploads `boot.dol` (see [successful build](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698)). The controller-menu scaffold has also compiled successfully (see [menu build](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249)). Neither result is a real-hardware test.
 
-## Initial application scaffold
+The application scaffold initializes video/text output and Wii Remote input, attempts SD mounting through libfat, and provides menu navigation with placeholder detail pages. The FAT32 formatter is not implemented. Test the DOL on hardware with Homebrew Channel before treating any input or storage behavior as verified.
 
-The repository now includes `source/main.c` and a devkitPro Makefile. The first build target is a minimal Wii homebrew DOL that initializes video/text output, initializes Wii Remote input, attempts SD mounting through libfat, displays the planned module list, and exits on HOME.
-
-Build automation: [homebrew-build.yml](../.github/workflows/homebrew-build.yml). A successful CI build will produce a `boot.dol` artifact; it still must be tested on hardware before being called verified.
-
-This is deliberately not a system-menu replacement. It does not write NAND or automatically launch downloaded files. The menu entries are placeholders until their modules are implemented.
+This is deliberately not a System Menu replacement. It does not write NAND or automatically launch downloaded files.
