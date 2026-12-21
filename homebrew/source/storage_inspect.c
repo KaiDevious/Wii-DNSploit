@@ -117,6 +117,4 @@ void storage_inspect_usb(StorageInspection *out) {
 
     inspect_sector0(detected, read_ok, sector, out);
 
-    if (started && __io_usbstorage.shutdown)
-        __io_usbstorage.shutdown();
 }
