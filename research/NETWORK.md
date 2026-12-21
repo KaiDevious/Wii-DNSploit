@@ -18,3 +18,15 @@
 ## Logging policy
 
 Log timestamp, client IP (or a privacy-preserving masked form), queried name, record type, and response code. Do not log payloads, credentials, or unrelated browsing content. Provide a way to disable query logging.
+
+
+## Managed rewrite testing with NextDNS
+
+For an initial hardware test, an existing NextDNS profile can answer a dedicated test hostname with a custom A/AAAA/CNAME rewrite while continuing to resolve ordinary names recursively. This avoids exposing a self-hosted open resolver.
+
+Important limitations:
+- This is profile-based managed DNS, not the Wii-DNSploit Python resolver.
+- Plain IPv4 DNS needs the network public IP linked to the intended NextDNS profile.
+- Use the profile-specific DNS addresses shown in NextDNS Setup; do not guess or substitute generic anycast addresses.
+- Never redirect Nintendo production endpoints for this test.
+- DNS rewrites only change name resolution. They do not bypass HTTPS certificate checks or make an unavailable web service appear.
