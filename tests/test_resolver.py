@@ -61,3 +61,27 @@ def test_invalid_override_ip_fails_closed(tmp_path):
     }))
     with pytest.raises(ValueError):
         load_config(path)
+
+@pytest.mark.parametrize("listen", ["0.0.0.0", "192.0.2.10"])
+def test_non_loopback_listener_is_rejected(tmp_path, listen):
+    path = tmp_path / "public.json"
+    path.write_text(json.dumps({
+        "listen": listen, "port": 5353,
+        "upstream": "1.1.1.1", "upstream_port": 53,
+        "allowed_clients": ["127.0.0.1/32"],
+        "overrides": {}
+    }))
+    with pytest.raises(ValueError, match="loopback"):
+        load_config(path)
+
+
+def test_empty_client_allowlist_is_rejected(tmp_path):
+    path = tmp_path / "empty-allowlist.json"
+    path.write_text(json.dumps({
+        "listen": "127.0.0.1", "port": 5353,
+        "upstream": "1.1.1.1", "upstream_port": 53,
+        "allowed_clients": [],
+        "overrides": {}
+    }))
+    with pytest.raises(ValueError, match="non-empty"):
+        load_config(path)
