@@ -3,9 +3,11 @@
 #include <fat.h>
 #include <stdio.h>
 #include <string.h>
+#include "storage_inspect.h"
 
 static void *framebuffer;
 static bool sd_ready;
+static char formatter_report[640];
 
 typedef enum {
     SCREEN_HOME,
@@ -135,6 +137,25 @@ static void enter_selection(void) {
                     "Wii DNSploit - homebrew foundation.\n"
                     "This is an early development build, not an exploit installer.");
                 break;
+            case 4: {
+                StorageInspection sd;
+                StorageInspection usb;
+                storage_inspect_sd(sd_ready, &sd);
+                storage_inspect_usb(&usb);
+                snprintf(formatter_report, sizeof(formatter_report),
+                    "READ-ONLY INSPECTION ONLY\n\n"
+                    "SD card: %s\n%s\n\n"
+                    "USB drive: %s\n%s\n\n"
+                    "No sectors were written. No media was formatted.\n"
+                    "Partition lengths are reported in sectors; full device capacity and GPT parsing are not yet supported.\n"
+                    "Unsupported or unclear layouts must not be formatted.",
+                    sd.detected ? "detected" : "not detected",
+                    sd.summary,
+                    usb.detected ? "detected" : "not detected",
+                    usb.summary);
+                show_detail("DNSA Storage Inspector", formatter_report);
+                break;
+            }
         }
     } else if (screen == SCREEN_DEVKIT) {
         switch (selection) {
