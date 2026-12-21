@@ -19,7 +19,7 @@
 - [x] User-reported Wii baseline: `cfh.wapp.wii.com` appeared in NextDNS logs when User Agreements was opened; the EULA page loaded normally.
 - [ ] Capture exact EULA DNS query type/status and HTTP request details (not currently visible in the user's log view).
 - [x] Document harmless controlled-host HTTP delivery architecture and pass criteria in [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md).
-- [x] Research free hosting candidates and document the TCP/80, redirect, stable-address, and original Host-header requirements; no provider is verified yet (see [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md)).
+- [x] Research free hosting candidates and document the TCP/80, redirect, stable-address, and original Host-header requirements; VPSFree.io ruled out because its shared IPv4 reserves ports 80/443; no provider is verified yet (see [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md)).
 - [ ] Select a project-controlled hostname and verify a plain-HTTP host on TCP port 80 that serves the expected page for the rewritten Host header before any Wii DNS rewrite.
 - [ ] Run a harmless marker-page request from the Wii using only the controlled hostname.
 - [ ] Reproduce any observed network differences across repeated runs.
