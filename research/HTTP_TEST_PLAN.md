@@ -153,3 +153,19 @@ Sources:
 - 1Free.eu forwarded ports: https://1free.eu/en/faq/kategoria/vps/czym-sa-przekierowane-porty-nat-w-vps-i-jak-je-wykorzystac
 
 **Decision:** These findings do not produce a suitable host. Continue to leave Wii DNS unchanged. The viable-host checklist remains: stable public IPv4 TCP/80, plain HTTP without forced HTTPS, catch-all handling for the controlled test Host header, no JavaScript/cookie challenge, and no signup payment or card requirement.
+
+
+## Public tunnel and Always Free cloud review (2026-12-20)
+
+| Service | What its own documentation says | Decision |
+|---|---|---|
+| Oracle Cloud Always Free | Always Free compute includes public-IP-capable VM shapes and free network resources, but Oracle requires a credit/debit card for identity verification and may place a temporary authorization hold. | Technically the strongest route to a self-managed HTTP server, but **not no-card**. Do not sign up unless the user explicitly accepts card verification and the account terms. |
+| Port Buddy | Free HTTP tunnel, no card, but requires installing its CLI and linking an API token. The public endpoint is HTTPS with TLS terminated at its edge; raw TCP tunnels cost extra. | Not compatible with the target's plain-HTTP requirement and user's browser-only/no-download workflow. |
+| Pinggy | Free HTTP tunnels terminate TLS at Pinggy and issue an HTTPS URL; raw TCP tunnel is available, but requires a client CLI and the free tunnel has a 60-minute timeout/random URL. | Not a fit: HTTPS termination is not plain HTTP, raw TCP availability does not provide a stable free public TCP/80 listener, and it requires a local CLI host. |
+
+Sources:
+- Oracle Free Tier compute/network resources and card-verification FAQ: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm and https://www.oracle.com/cloud/free/
+- Port Buddy free plan and TLS termination: https://portbuddy.dev/
+- Pinggy tunnel topology and free-plan limits: https://pinggy.io/
+
+**Updated conclusion:** The technically plausible options found so far each violate at least one hard constraint: Oracle needs card verification; tunnel services terminate TLS or require a CLI and do not provide the required plain-HTTP endpoint; shared-hosting providers tested so far reject the unrelated Host header. There is currently no verified free, no-card, browser-only host meeting the exact IPv4 TCP/80 + arbitrary controlled Host-header requirement. Keep Wii DNS unchanged; do not substitute an HTTPS tunnel or infer success from an ordinary provider-hostname test.
