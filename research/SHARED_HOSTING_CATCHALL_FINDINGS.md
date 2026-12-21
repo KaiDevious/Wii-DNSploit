@@ -81,6 +81,39 @@ Their public marketing pages describe free subdomains, custom domains, and SSL. 
 - Hypertunnel: test could not resolve its public endpoint (ENOTFOUND).
 - OpenPort / tunel.live / Portmap.io: public TCP port 80 has not been verified; assigned ports are not sufficient.
 
+
+## New NAT VPS candidates screened (2026-12-21)
+
+### VPSFree.io — explicitly rules out IPv4 port 80
+
+The provider's own NAT VPS explanation says the public IPv4 ports are assigned from a range (example 20100–20119) and explicitly states that ports 80 and 443 are not available on the shared IPv4 because they belong to the host. It says ports 80/443 may be open on the server's own IPv6 address, but this does not solve the Wii test unless the Wii network stack and resolver path can use IPv6 end-to-end; that capability has not been established for this console workflow.
+
+- https://vpsfree.io/blog/what-is-nat-vps
+- https://vpsfree.io/terms
+
+Decision: reject for the required public IPv4 TCP/80 route. Do not create an account for this test.
+
+### TheUltraHost free student VPS — not eligible as a general no-verification route; IPv4 port 80 unconfirmed
+
+The free tier requires student verification and supplies IPv6 plus 20 forwarded IPv4 NAT ports, not a dedicated IPv4. The provider does not publish which external port numbers are allocated or confirm that TCP/80 is available. Its acceptable-use page also prohibits public proxies, so do not use it as a generic relay.
+
+- https://theultrahost.com/free-vps
+- https://theultrahost.com/students
+
+Decision: reject for now. No account or student ID submission.
+
+### AlaVPS — marketing claims remain unverified
+
+Its current landing page claims a dedicated IPv4 and root access, but those claims do not establish that a service can actually be provisioned or that TCP/80 is reachable. Prior independent reputation checks raised substantial reliability concerns. No account was created and no test was performed.
+
+- https://alavps.com/vps.html
+
+Decision: reject; do not submit personal information.
+
+## Updated conclusion
+
+The latest provider documentation makes the NAT limitation explicit: VPSFree's shared IPv4 reserves ports 80/443 for the host, while TheUltraHost does not disclose its forwarded port numbers. Neither supplies a verified public IPv4 TCP/80 endpoint. The search remains open only for a free provider that explicitly confirms public IPv4 port 80 plus unknown-Host/default-vhost routing.
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
