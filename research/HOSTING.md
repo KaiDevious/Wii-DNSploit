@@ -71,3 +71,27 @@ No verified provider found so far meets all requirements simultaneously:
 5. Safe query restrictions and abuse controls.
 
 Do not configure the Wii with an authoritative-only nameserver or a third-party recursive resolver and call it Wii-DNSploit. Continue researching only candidates that meet the full list. The successful Wii connectivity test with a public resolver proves basic DNS works; it does not validate a custom endpoint.
+
+
+## Existing managed DNS path: NextDNS custom rewrites
+
+A custom recursive server is not strictly necessary for the first controlled Wii test. An existing NextDNS profile can provide ordinary recursive DNS plus profile-specific rewrite records, without deploying a VPS.
+
+- NextDNS documents profile DNS rewrites as custom A, AAAA, or CNAME answers, with up to 500 rewrites per profile: https://docs.nextdns.io/api-reference/profiles/rewrites
+- Legacy IPv4 DNS uses linked-IP association so plain UDP/TCP DNS requests are attributed to the correct profile. The linked public IP must remain current; NextDNS documents this behavior here: https://help.nextdns.io/t/g9hmvan/what-is-linked-ip
+- The user has previously used NextDNS on their network. Reusing that existing profile avoids a new hosting account or new provider signup.
+- This is a managed DNS policy/rewrite path, not a self-hosted resolver. It cannot run arbitrary Python resolver logic or dynamically execute project rules.
+- Use a dedicated test hostname and a controlled destination only. Do not rewrite Nintendo service, login, update, or other production hostnames.
+- Before changing Wii DNS settings, confirm the correct profile-specific IPv4 endpoints in the NextDNS Setup page and verify the linked IP is active. Do not assume generic NextDNS addresses select the intended profile.
+- Preserve the current known-working DNS settings so the Wii can be reverted easily.
+
+### Proposed first test
+
+1. Confirm the existing NextDNS profile is active for the current public network IP.
+2. Add one harmless, dedicated test rewrite in that profile (no Nintendo or third-party production hostname).
+3. Verify the rewrite using an independent DNS lookup through the profile.
+4. Configure only the Wii's DNS to the profile-specific plain-DNS IPv4 endpoints.
+5. Test normal Wii connectivity, then test the dedicated hostname if a Wii browser or homebrew test client can query it.
+6. Remove the test rewrite and restore prior DNS settings after the test.
+
+This provides a privacy-preserving first DNS-rule test without claiming that NextDNS is the project's own server. No credentials, profile IDs, linked-IP update tokens, or API keys belong in the repository.
