@@ -207,3 +207,23 @@ Sources:
 - GratisVPS current free-tier network description (shared IPv4/IPv6, no external port map details): https://gratisvps.net/
 
 **Decision:** Focus remaining provider research on explicit inbound public TCP/80 port mapping for a raw VPS. Do not keep treating arbitrary Host-header routing as a separate provider feature when we control the HTTP server. No provider has yet passed the external TCP/80 test; Wii DNS remains unchanged.
+
+
+## Additional NAT VPS check: NatBox (2026-12-20)
+
+NatBox's official documentation confirms its free one-month trial has 256 MB RAM, five forwarded IPv4 ports, and a routed /80 IPv6 block. The trial is currently sold out. More importantly, NatBox explicitly reserves shared IPv4 ports 80 and 443 for domain-based routing: customers must attach and verify a domain in the panel. Other assigned IPv4 ports are forwarded as the same port number to the container. Thus the free trial cannot receive an arbitrary HTTP request on shared IPv4 TCP/80 without a registered domain route, and the IPv6 address is not useful for an IPv4-only Wii DNS A-record test.
+
+The paid NatBox Nano plan starts at $1/month and also uses domain routing for ports 80/443; it does not remove this requirement. Do not pay for it for this project.
+
+Sources:
+- Free trial specifications and sold-out status: https://my.natbox.io/products/nat-vps/free-trial
+- Provider explanation of shared ports and domain routing: https://natbox.io/how-it-works
+- Provider FAQ on attaching and verifying a domain: https://natbox.io/faq
+- Paid plans and port details: https://my.natbox.io/products/nat-vps
+
+**Decision:** NatBox is rejected for the original-host IPv4 TCP/80 test. It is useful as a learning VPS, but not as the required Wii HTTP endpoint. GratisVPS remains unverified: its public offer advertises shared IPv4 + IPv6 and root access but does not specify the inbound IPv4 port allocation or whether port 80 is routed by domain. Do not sign up until that exact network question is answered.
+
+**Next research filter:** Require a provider to explicitly document one of:
+1. a dedicated public IPv4 with inbound TCP/80 open; or
+2. an assigned public IPv4 port 80 forwarded to guest TCP/80 without a domain proxy.
+A provider-managed HTTP hostname proxy is insufficient unless the project can register and verify the hostname the Wii actually sends. Keep the Wii DNS unchanged.
