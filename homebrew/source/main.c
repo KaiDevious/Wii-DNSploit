@@ -1,6 +1,7 @@
 #include <gccore.h>
 #include <wiiuse/wpad.h>
 #include <fat.h>
+#include <sdcard/wiisd_io.h>
 #include <stdio.h>
 #include <string.h>
 #include "storage_inspect.h"
@@ -153,7 +154,7 @@ static void execute_sd_format(void) {
     VIDEO_WaitVSync();
 
     if (fat32_format_sd(&pending_sd_plan, result, sizeof(result))) {
-        sd_ready = fatInitDefault();
+        sd_ready = fatMountSimple("sd", &__io_wiisd);
         snprintf(formatter_report, sizeof(formatter_report),
                  "SUCCESS\n\n%s\n\nThe SD card passed the formatter's FAT32 remount check.",
                  result);
