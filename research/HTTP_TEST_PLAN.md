@@ -99,3 +99,19 @@ Sources:
 - https://github.com/sveltejs/kit/issues/15446 (reported distinction between Pages HTTP redirect and Workers HTTP handling)
 
 **Decision:** Do not change Wii DNS and do not deploy a proxy assumption based on workers.dev. A viable next host must provide a public IPv4 listener on TCP/80 that accepts the project's test Host header and can either serve the static marker directly or run a small, allowlisted reverse proxy to AwardSpace. A generic public/open proxy is not acceptable. Test exact Host-header routing before any Wii-side change.
+
+## Verified provider tests (2026-12-20)
+
+The following tests were run against the exact Host-header behavior needed for the project. Both failed; neither endpoint is suitable for Wii EULA delivery.
+
+| Provider | Ordinary HTTP to provider hostname | Request with unrelated Host header | Result |
+|---|---|---|---|
+| Cloudflare Worker (wii-dnsploit.kssteele87.workers.dev) | HTTP 200; marker found; no redirect. | Host: cfh.wapp.wii.com returned HTTP 409, Cloudflare error 1001; marker absent. | **Fails original-host routing.** |
+| AwardSpace (kaideviouswiisploit.scienceontheweb.net, 185.176.43.102) | User confirmed the marker page and root page load over HTTP on the provider hostname. | Request to the same IP with Host: cfh.wapp.wii.com returned Apache HTTP 404. | **Fails original-host routing.** |
+
+Evidence:
+- Cloudflare Worker workflow run: https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50736006423
+- AwardSpace Host-header workflow commit: c755bce96d21df58ed2cfc711ec761bb92c94a73
+- AwardSpace marker page was manually verified by the user at http://kaideviouswiisploit.scienceontheweb.net/http-test.html.
+
+**Decision:** Retire both as candidates for this specific routing requirement. Do not repeat the same tests, do not purchase AwardSpace DNS features, and do not change the Wii's DNS. The remaining research question is whether a free, public IPv4 HTTP endpoint can be configured to accept a controlled arbitrary Host header without becoming an open proxy. Any proxy must have a strict allowlist and must only serve the project's harmless static test content.
