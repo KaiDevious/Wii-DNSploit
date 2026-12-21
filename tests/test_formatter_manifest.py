@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 
+ROOT = Path(__file__).parents[1]
+
+
 def test_feature_manifest_is_well_formed_and_safe():
-    manifest_path = Path(__file__).parents[1] / "config" / "features.json"
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    data = json.loads((ROOT / "config" / "features.json").read_text(encoding="utf-8"))
 
     assert data["schemaVersion"] == 1
     assert data["project"] == "Wii DNSploit"
@@ -25,18 +27,29 @@ def test_feature_manifest_is_well_formed_and_safe():
     assert "original Wii" in by_id["native-2k-4k"]["constraint"]
 
 
-def test_fat32_formatter_is_scoped_and_destructive_by_design():
-    manifest_path = Path(__file__).parents[1] / "config" / "features.json"
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+def test_fat32_formatter_scope_and_write_gate():
+    data = json.loads((ROOT / "config" / "features.json").read_text(encoding="utf-8"))
     formatter = next(feature for feature in data["features"] if feature["id"] == "fat32-formatter")
 
-    assert formatter["status"] == "research"
+    assert formatter["status"] == "prototype"
     assert formatter["targets"] == ["SD", "USB"]
+    assert formatter["implementedTargets"] == ["SD"]
+    assert formatter["disabledTargets"] == ["USB"]
     assert formatter["destructive"] is True
     assert "Wii NAND" in formatter["forbiddenTargets"]
+    assert "single MBR primary partition" in formatter["supportedLayout"]
+    assert "not verified physical-device capacity" in formatter["capacitySemantics"]
+    assert "compile-time locked" in formatter["writeGate"]
     requirements = set(formatter["requirements"])
-    assert "explicit target selection" in requirements
-    assert "capacity and partition layout display" in requirements
-    assert "second confirmation before formatting" in requirements
-    assert "safe unmount and post-format verification" in requirements
-    assert "refuse ambiguous or unsupported layouts" in requirements
+    assert "explicit SD target selection" in requirements
+    assert "existing partition size and layout preview" in requirements
+    assert "final LBA read check and exact MBR revalidation" in requirements
+    assert "safe unmount and post-format remount verification" in requirements
+    assert "USB formatting disabled until safe device identity selection exists" in requirements
+
+    header = (ROOT / "homebrew" / "source" / "fat32_format.h").read_text(encoding="utf-8")
+    source = (ROOT / "homebrew" / "source" / "fat32_format.c").read_text(encoding="utf-8")
+    assert "#define DNSA_FORMATTER_WRITE_ENABLED 0" in header
+    assert "GPT protective MBR detected" in source
+    assert "build_plan(mbr, true" in source
+    assert "fatMountSimple(\"sd\", &__io_wiisd)" in source
