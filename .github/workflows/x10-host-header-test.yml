@@ -1,0 +1,47 @@
+name: x10Hosting Synthetic Host Header Test
+
+on:
+  push:
+    paths:
+      - ".github/workflows/x10-host-header-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve x10Hosting address
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          IP="$(getent ahostsv4 wiidnsploit.x10.network | awk 'NR==1 {print $1}')"
+          test -n "$IP"
+          echo "ip=$IP" >> "$GITHUB_OUTPUT"
+          echo "Resolved x10Hosting IPv4: $IP"
+
+      - name: Request site using a controlled synthetic Host header
+        shell: bash
+        env:
+          SERVER_IP: ${{ steps.resolve.outputs.ip }}
+        run: |
+          set -u
+          HOSTNAME="dns-test.wiidnsploit.linkpc.net"
+          curl --silent --show-error --max-time 20 \
+            --resolve "${HOSTNAME}:80:${SERVER_IP}" \
+            --dump-header response-headers.txt \
+            --output response-body.txt \
+            --write-out "HTTP_STATUS=%{http_code}\nREMOTE_IP=%{remote_ip}\n" \
+            "http://${HOSTNAME}/"
+          echo "--- RESPONSE HEADERS ---"
+          sed -n '1,40p' response-headers.txt
+          echo "--- RESPONSE BODY ---"
+          sed -n '1,60p' response-body.txt
+          if grep -qi "WII DNSPLOIT TEST" response-body.txt; then
+            echo "RESULT=PASS_MARKER_SERVED_FOR_SYNTHETIC_HOST"
+          else
+            echo "RESULT=FAIL_MARKER_NOT_FOUND"
+          fi
