@@ -7,7 +7,7 @@
 - Wi-Fi
 - No hardware modifications planned
 
-## Current phase: controlled DNS observation and homebrew scaffold validation
+## Current phase: controlled DNS observation and harmless HTTP delivery planning
 
 - [x] Repository and research structure.
 - [x] Loopback-only DNS resolver prototype with an explicit client allowlist.
@@ -16,7 +16,11 @@
 - [x] GitHub Pages research control center deployed.
 - [x] Complete upstream str2hax source and assets imported under `vendor/str2hax/` with GPL-3.0 license and pinned source commit.
 - [x] Repeatable System Menu / Internet Channel observation matrix documented.
-- [ ] Collect real Wii baseline and service DNS captures.
+- [x] User-reported Wii baseline: `cfh.wapp.wii.com` appeared in NextDNS logs when User Agreements was opened; the EULA page loaded normally.
+- [ ] Capture exact EULA DNS query type/status and HTTP request details (not currently visible in the user's log view).
+- [x] Document harmless controlled-host HTTP delivery architecture and pass criteria in [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md).
+- [ ] Select a project-controlled hostname and verify a plain-HTTP host on TCP port 80 before any Wii DNS rewrite.
+- [ ] Run a harmless marker-page request from the Wii using only the controlled hostname.
 - [ ] Reproduce any observed network differences across repeated runs.
 - [x] Identify and vendor the documented str2hax EULA entry-point implementation.
 - [x] Document str2hax architecture, component boundaries, evidence gaps, and Wii DNSploit implications in [STR2HAX_ANALYSIS.md](STR2HAX_ANALYSIS.md).
@@ -52,6 +56,8 @@ The original Wii does not natively output 2K/4K. An external scaler can upscale 
 ## Hosting gate
 
 The current resolver is deliberately restricted to loopback and a non-standard test port. It is not a public DNS endpoint. Do not deploy as a public recursive resolver. Any future external DNS service requires a provider that explicitly supports inbound UDP and TCP port 53, plus client restrictions, abuse controls, provider-policy review, and verified cost limits.
+
+For the first network-delivery prototype, follow [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md): a project-controlled hostname, a verified plain-HTTP host, and a harmless marker page. Do not rewrite Nintendo production hostnames.
 
 ## Evidence standard
 
