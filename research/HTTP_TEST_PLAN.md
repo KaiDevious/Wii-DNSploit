@@ -312,3 +312,28 @@ Official references:
 - Client-area ticket instructions: https://gratisvps.net/manage/knowledgebase/6/Understanding-Your-Client-Area.html
 
 **Decision:** No account has been created and no provider has passed the required external IPv4 TCP/80 test. Keep the Wii DNS unchanged until a direct answer and an external marker-page test are available.
+
+
+## Alternative host candidate: LXI Free Web Hosting (2026-12-20)
+
+LXI is a newly identified shared-hosting candidate, not yet tested:
+- Official page advertises a permanently free plan, no credit card, no ads, up to five `.lxi.be` subdomains, 5 GB storage, browser file manager, and EU hosting.
+- The provider says email confirmation provisions the web hosting automatically.
+- The published page confirms automatic HTTPS certificates, but does **not** say plain HTTP is redirected to HTTPS.
+- It does not publish the origin IPv4 address, default-vhost behavior for arbitrary Host headers, or whether its edge network/WAF blocks unusual HTTP Host values.
+
+Assessment: better as a low-friction candidate than another NAT VPS signup, but not a confirmed str2hax-compatible host. Do not assume that its automatic HTTPS means HTTP redirects, or that its shared hosting will accept `Host: cfh.wapp.wii.com`.
+
+Next test, only after a free account/subdomain is provisioned:
+1. Upload a harmless static marker page using its browser file manager.
+2. Test the assigned subdomain over plain HTTP and confirm status 200 with no HTTPS redirect or browser challenge.
+3. Resolve the hostname's A/AAAA/CNAME records and identify whether an edge proxy is in front.
+4. Send an external request to the resolved IPv4 address with the synthetic Host header (not the Nintendo production hostname); verify the marker is served.
+5. If any check fails, reject it without changing Wii DNS.
+
+Official source: https://lxi.be/en/free-web-hosting
+
+Other new leads were not promoted:
+- Free Hosting Hub says websites are delivered through a global network, so direct origin/Host behavior is unknown.
+- CpanelFree explicitly advertises Cloudflare/WAF in its stack, making it a poor fit for this test.
+- VPSFree.io documents that shared IPv4 ports 80/443 are reserved; its own IPv6 would not satisfy the IPv4 DNS test.
