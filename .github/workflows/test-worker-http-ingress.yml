@@ -33,3 +33,27 @@ jobs:
               echo
             fi
           done
+
+      - name: Test synthetic Wii hostname Host header
+        shell: bash
+        run: |
+          set +e
+          url="http://wii-dnsploit.kssteele87.workers.dev/http-test/"
+          echo "===== URL: $url"
+          echo "===== Host: cfh.wapp.wii.com"
+          curl --silent --show-error --max-time 20 \
+            -H 'Host: cfh.wapp.wii.com' \
+            --dump-header host-headers.txt \
+            --output host-body.html \
+            --write-out 'status=%{http_code}\nremote_ip=%{remote_ip}\n' \
+            "$url"
+          echo "--- response headers (first 30 lines) ---"
+          sed -n '1,30p' host-headers.txt
+          echo "--- marker check ---"
+          if grep -qi 'Wii DNSploit HTTP Test' host-body.html; then
+            echo "marker=FOUND"
+          else
+            echo "marker=NOT_FOUND"
+            head -c 500 host-body.html || true
+            echo
+          fi
