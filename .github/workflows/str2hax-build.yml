@@ -27,11 +27,16 @@ jobs:
             devkitpro/devkitppc:latest \
             bash -lc '
               set -euxo pipefail
-              apt-get update
-              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev
+              export DEVKITPRO=/opt/devkitpro
+              export DEVKITPPC="$DEVKITPRO/devkitPPC"
+              export PATH="$DEVKITPPC/bin:$PATH"
+              printf "DEVKITPRO=%s\\nDEVKITPPC=%s\\n" "$DEVKITPRO" "$DEVKITPPC"
+              ls -la "$DEVKITPPC/bin"
               command -v powerpc-eabi-gcc
               command -v powerpc-eabi-ld
               command -v powerpc-eabi-objcopy
+              apt-get update
+              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev
               gcc -Wall -Wextra -O2 vendor/str2hax/chain_builder.c -o /tmp/chain_builder
               cd vendor/str2hax
               /tmp/chain_builder
