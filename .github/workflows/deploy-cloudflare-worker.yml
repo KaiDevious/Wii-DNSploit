@@ -49,7 +49,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base="https://wii-dnsploit.kssteele87.workers.dev"
+          base="https://wii-dnsploit.kssteele89.workers.dev"
 
           curl --fail --silent --show-error "$base/health" | tee health.json
           grep -q '"ok": true' health.json
