@@ -250,3 +250,24 @@ Sources:
 - GratisVPS plan specifications: https://gratisvps.net/
 
 **Decision:** KmerHosting is ruled out for the required HTTP listener. The project still has no verified free/no-card endpoint with inbound public IPv4 TCP/80. Keep Wii DNS unchanged.
+
+
+## GratisVPS inbound HTTP port review (2026-12-20)
+
+The provider's current official pages confirm a one-year free KVM VPS, 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, root SSH, shared IPv4 + IPv6, and email-only signup with no card. Its firewall tutorial explicitly tells users who host a website to allow TCP/80 and TCP/443 in UFW. However, this only configures the guest firewall; it does **not** prove that the provider's shared-IPv4 edge forwards inbound public TCP/80 to the guest.
+
+The provider's own free-game-server guide says that several free servers share one public IPv4 and that users reach their servers through a port assigned to the instance. Its plan comparison says the free server shares its network port; it does not publish the assigned port range or a NAT/port-mapping panel specification. Therefore, the key external port-80 requirement remains unanswered. The provider's Terms also state there is no support commitment or uptime guarantee for free servers.
+
+Assessment:
+- A root VPS could run Apache/Nginx with a default virtual host, so arbitrary HTTP Host values are technically manageable after the connection reaches it.
+- The published information does not confirm external TCP/80 is assigned/forwarded to the guest.
+- Do not create an account solely on the assumption that `ufw allow 80/tcp` makes the server reachable from the public internet.
+- Before signup, ask the provider whether free-plan shared IPv4 includes inbound TCP/80 forwarded to the guest's TCP/80, or whether all inbound connections use a per-instance assigned high port. Also ask whether the instance has a public IPv6 address that accepts inbound TCP/80, although that would not satisfy the project's IPv4 A-record test.
+
+Sources:
+- Free plan network/IP details: https://gratisvps.net/plans.html
+- Free game server guide, shared IPv4 and assigned port: https://gratisvps.net/free-game-server.html
+- Firewall tutorial (guest firewall only): https://gratisvps.net/manage/knowledgebase/11/Firewall-Rules-You-Should-Add-Immediately.html
+- Terms, including no free-tier support commitment: https://gratisvps.net/terms.html
+
+**Decision:** GratisVPS remains an unverified candidate, not a confirmed host. It is more promising than domain-proxy-only hosting because it provides root access, but there is not enough public documentation to justify signup for this specific task. The correct next step is a support clarification on external TCP/80 mapping; if unanswered or unavailable, reject it. Keep Wii DNS unchanged.
