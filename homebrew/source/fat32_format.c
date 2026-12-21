@@ -61,8 +61,9 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
             snprintf(message, message_size, "GPT protective MBR detected. This formatter refuses GPT.");
             return false;
         }
-        if (type == 0 || entry_count == 0 || is_extended_type(type)) {
-            snprintf(message, message_size, "Malformed, empty, or extended partition entry. Refusing to format.");
+        if (type == 0 || entry_count == 0 || is_extended_type(type) ||
+            (entry[0] != 0x00 && entry[0] != 0x80)) {
+            snprintf(message, message_size, "Malformed, extended, or invalid boot-flag entry. Refusing to format.");
             return false;
         }
         populated++;
@@ -76,8 +77,8 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
 
     start = read_le32(selected + 8);
     count = read_le32(selected + 12);
-    if (start < 2048 || count < 131072u || start > UINT32_MAX - count) {
-        snprintf(message, message_size, "Partition bounds or size are unsupported. Minimum supported size is 64 MiB.");
+    if (start < 2048 || count < 4194304u || start > UINT32_MAX - count) {
+        snprintf(message, message_size, "Partition bounds or size are unsupported. With 32 KiB clusters, at least 2 GiB is required for FAT32.");
         return false;
     }
     if (!end_sector_readable) {
@@ -120,7 +121,9 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
 bool fat32_inspect_sd(Fat32FormatPlan *plan, char *message, size_t message_size) {
     u8 mbr[SECTOR_SIZE] ATTRIBUTE_ALIGN(32);
     u8 end_sector[SECTOR_SIZE] ATTRIBUTE_ALIGN(32);
-    uint32_t start, count;
+    uint32_t start = 0, count = 0;
+    const u8 *partition = NULL;
+    unsigned int i;
     bool end_ok;
 
     if (!plan || !message || message_size == 0) return false;
@@ -136,10 +139,19 @@ bool fat32_inspect_sd(Fat32FormatPlan *plan, char *message, size_t message_size)
         return false;
     }
 
-    start = (mbr[510] == 0x55 && mbr[511] == 0xAA) ?
-            read_le32(mbr + MBR_PARTITION_OFFSET + 8) : 0;
-    count = (mbr[510] == 0x55 && mbr[511] == 0xAA) ?
-            read_le32(mbr + MBR_PARTITION_OFFSET + 12) : 0;
+    if (mbr[510] == 0x55 && mbr[511] == 0xAA) {
+        for (i = 0; i < 4; ++i) {
+            const u8 *candidate = mbr + MBR_PARTITION_OFFSET + i * MBR_ENTRY_SIZE;
+            if (candidate[4] != 0 && read_le32(candidate + 12) != 0) {
+                partition = candidate;
+                break;
+            }
+        }
+    }
+    if (partition) {
+        start = read_le32(partition + 8);
+        count = read_le32(partition + 12);
+    }
     end_ok = false;
     if (start > 0 && count > 0 && start <= UINT32_MAX - count &&
         __io_wiisd.readSectors) {
@@ -216,6 +228,8 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
     uint32_t start, count, fat_size, data_start;
     unsigned int i, populated = 0;
     const u8 *entry;
+    Fat32FormatPlan checked_plan;
+    char check_message[192];
     sec_t fat1, fat2;
 
     if (!plan || !message || message_size == 0) return false;
@@ -253,12 +267,18 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
     start = plan->partition_start;
     count = plan->partition_sectors;
     fat_size = plan->sectors_per_fat;
-    if (start < 2048 || count < 131072u ||
+    if (start < 2048 || count < 4194304u ||
         start > UINT32_MAX - count ||
         plan->sectors_per_cluster != FAT32_SECTORS_PER_CLUSTER ||
         fat_size == 0 ||
-        !__io_wiisd.readSectors(start + count - 1u, 1, last)) {
-        snprintf(message, message_size, "SD partition bounds failed the final safety check. No writes performed.");
+        !__io_wiisd.readSectors(start + count - 1u, 1, last) ||
+        !build_plan(mbr, true, &checked_plan, check_message, sizeof(check_message)) ||
+        checked_plan.partition_start != plan->partition_start ||
+        checked_plan.partition_sectors != plan->partition_sectors ||
+        checked_plan.sectors_per_fat != plan->sectors_per_fat ||
+        checked_plan.cluster_count != plan->cluster_count ||
+        checked_plan.original_partition_type != plan->original_partition_type) {
+        snprintf(message, message_size, "SD partition bounds or geometry failed the final safety check. No writes performed.");
         return false;
     }
 
