@@ -180,6 +180,38 @@ Recent screening has not found a new provider that simultaneously offers:
 
 Do not treat a public IPv6 address, a shared NAT port range, a custom-domain website front end, or a free web-hosting subdomain as equivalent to this requirement.
 
+
+## New candidates screened (2026-12-21)
+
+### FreeVPS.edu.pl — reject; serious fulfillment/reputation concerns
+
+The site advertises a free VPS with a dedicated IPv4, but its published application guide requires student or developer eligibility verification. More importantly, independent user reports describe VPS orders remaining pending, ad-click activation loops, failed verification, and requests for payment-card verification despite the advertised no-card claim. Trustpilot currently shows 2.0/5 from 12 reviews, with 92% one-star ratings.
+
+- Provider plan: https://freevps.edu.pl/vps-free.php
+- Provider eligibility guide: https://freevps.edu.pl/documentation.php
+- Trustpilot: https://www.trustpilot.com/review/freevps.edu.pl
+- Independent discussion: https://lemmy.world/post/44610080
+
+Decision: reject. Do not register, submit identity/student documents, click ad activation offers, or provide payment details. The dedicated IPv4 and port-80 claims are unverified.
+
+### FOSSVPS — legitimate-looking community offer, but NAT/IPv6 rather than dedicated IPv4
+
+The current community offer is limited to open-source developers, requires an application and reputation checks, and provides NAT plus IPv6 rather than a dedicated public IPv4. The posted locations and end dates show the US Los Angeles offer ending December 21, 2026, while the Moldova offer is listed through January 31, 2027. Even if accepted, NAT plus IPv6 does not establish an unshared public IPv4 listener on TCP/80.
+
+- Offer details: https://lowendtalk.com/discussion/213887/alexhost-hosteroid-and-fossvps-collaboration
+- Community mirror: https://www.lowendspirit.com/discussion/10470/alexhost-hosteroid-and-fossvps-collaboration
+
+Decision: not suitable for the required IPv4 port-80 test. No application submitted.
+
+## Updated screening rule
+
+Do not treat a provider's advertised dedicated IPv4 as verified until the service is actually provisioned and a public external test confirms:
+1. the assigned IPv4 is reachable on TCP/80;
+2. plain HTTP is served without forced HTTPS;
+3. a request to that IPv4 with Host: cfh.wapp.wii.com reaches our marker page.
+
+No provider has passed all three checks in this research.
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
