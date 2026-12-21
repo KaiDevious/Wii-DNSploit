@@ -1,6 +1,16 @@
 # Controlled HTTP Delivery Test Plan
 
-**Status:** Design only; no custom HTTP delivery has been tested on the Wii.
+**Status:** Marker page prepared; hosting provider not yet selected; no custom HTTP delivery has been tested on the Wii.
+
+## Prepared marker page
+
+The harmless page is committed at [`http-test/index.html`](../http-test/index.html). It contains only a title, a visible marker, and static text. The file is not yet a working HTTP endpoint; it must be served by a provider that permits plain HTTP without forcing an HTTPS redirect.
+
+## Hosting compatibility finding
+
+Render's documented web-service behavior redirects inbound HTTP to HTTPS, and Render static sites also automatically redirect HTTP to HTTPS. Therefore, neither Render free hosting option meets this test's plain-HTTP requirement. Do not deploy this test there and mistake an HTTPS redirect for a successful HTTP delivery test. GitHub Pages and HTTPS-only edge endpoints likewise do not establish the required plain-HTTP behavior.
+
+**Current blocker:** identify a free, publicly reachable host that serves the marker page on TCP port 80 without redirecting to HTTPS, and provides a stable address suitable for a single test-host DNS rewrite. No provider has been verified yet.
 
 ## Goal
 
