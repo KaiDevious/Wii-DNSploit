@@ -136,13 +136,6 @@ bool fat32_inspect_sd(Fat32FormatPlan *plan, char *message, size_t message_size)
     if (!plan || !message || message_size == 0) return false;
     message[0] = '\0';
 
-#if !DNSA_FORMATTER_WRITE_ENABLED
-    (void)plan;
-    snprintf(message, message_size,
-             "Destructive writes are locked until SD detection, target selection, and formatting preflight pass real-Wii hardware tests.");
-    return false;
-#endif
-
     if (!__io_wiisd.startup || !__io_wiisd.startup() ||
         !__io_wiisd.isInserted || !__io_wiisd.isInserted()) {
         snprintf(message, message_size, "No readable SD card detected.");
@@ -248,6 +241,14 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
 
     if (!plan || !message || message_size == 0) return false;
     message[0] = '\0';
+
+#if !DNSA_FORMATTER_WRITE_ENABLED
+    (void)plan;
+    snprintf(message, message_size,
+             "Destructive writes are locked until SD detection, target selection, and formatting preflight pass real-Wii hardware tests.");
+    return false;
+#endif
+
 
     if (!__io_wiisd.startup || !__io_wiisd.startup() ||
         !__io_wiisd.isInserted || !__io_wiisd.isInserted() ||
