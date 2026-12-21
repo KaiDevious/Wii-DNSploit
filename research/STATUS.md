@@ -43,6 +43,8 @@
 
 - [x] Review Cloudflare Workers HTTP ingress versus Pages HTTPS behavior; experimentally verify that workers.dev and AwardSpace do not route the original Host header. See [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md). No Wii DNS changes made.
 
+- [x] Deploy the initial Cloudflare Worker HTTP status service and pass its automated endpoint smoke tests (2026-12-21); this verifies the Worker's own `workers.dev` hostname only, not Wii delivery or arbitrary Host-header routing. See [HTTP_TEST_PLAN.md](HTTP_TEST_PLAN.md). Wii DNS remains unchanged.
+
 ## Homebrew build status
 
 GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). The read-only SD/USB inspection and menu integration compiled successfully in run [50709797044](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50709797044). The SD FAT32 formatter prototype compiled in run [50712149407](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50712149407), commit `05e291e159da470746f4b87c8b9b9e173a7df484`; artifact [wii-dnsploit-homebrew](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50712149407/artifacts/17400069011). The latest repository test suite passed in run [50712172043](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50712172043). These are CI build/test results, not proof of execution on a physical Wii. The formatter currently supports only an existing single MBR SD partition; destructive writes are compile-time locked pending hardware validation. USB writes remain disabled.
