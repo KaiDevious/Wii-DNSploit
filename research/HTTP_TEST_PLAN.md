@@ -169,3 +169,23 @@ Sources:
 - Pinggy tunnel topology and free-plan limits: https://pinggy.io/
 
 **Updated conclusion:** The technically plausible options found so far each violate at least one hard constraint: Oracle needs card verification; tunnel services terminate TLS or require a CLI and do not provide the required plain-HTTP endpoint; shared-hosting providers tested so far reject the unrelated Host header. There is currently no verified free, no-card, browser-only host meeting the exact IPv4 TCP/80 + arbitrary controlled Host-header requirement. Keep Wii DNS unchanged; do not substitute an HTTPS tunnel or infer success from an ordinary provider-hostname test.
+
+
+## Further no-card dedicated IPv4 claims reviewed (2026-12-20)
+
+Two sites advertise free dedicated-IPv4 VPS offers, but neither is safe to recommend as the next signup:
+
+| Provider | Public claims | Independent checks / decision |
+|---|---|---|
+| AlaVPS | Current pages conflict: one says free with no payment information, another says a promotional free period of 1–3 months and elsewhere says card verification. It advertises dedicated IPv4 and root access. | Trustpilot currently shows 1.8/5 from 15 reviews, with 93% one-star ratings; recent reviewers allege long-pending orders and poor support. Scamadviser notes limited popularity/backlinks and hidden WHOIS. User reviews and automated reputation checks are not conclusive, but combined with contradictory terms this is not a safe recommendation. |
+| FreeVPS.edu.pl | Claims permanent free KVM with dedicated IPv4 and root access. | Its documentation says eligibility is limited to students with .edu email or developers with an open-source project, and approval is manual. Trustpilot currently shows 2.0/5 from 12 reviews, 92% one-star; a public community report describes a pending activation and says card verification was requested despite the no-card claim. Do not submit personal details or payment information based only on the marketing claims. |
+
+Sources:
+- AlaVPS offer pages: https://alavps.com/vps.html and https://alavps.com/
+- AlaVPS Trustpilot snapshot: https://www.trustpilot.com/review/alavps.com
+- AlaVPS automated reputation check: https://www.scamadviser.com/check-website/alavps.com
+- FreeVPS.edu.pl eligibility and approval docs: https://freevps.edu.pl/documentation.php
+- FreeVPS.edu.pl Trustpilot snapshot: https://www.trustpilot.com/review/freevps.edu.pl
+- Community report of pending activation/card verification: https://lemmy.world/post/44610080
+
+**Conclusion:** These marketing offers do not establish a trustworthy, provisionable free dedicated-IPv4 server. Do not use them as a shortcut. The project still has no verified provider satisfying no-card signup, stable public IPv4, inbound TCP/80, and direct handling of the original Host header. Keep the Wii DNS unchanged.
