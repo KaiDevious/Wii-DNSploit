@@ -30,3 +30,44 @@ If any requirement is not met, reject the provider.
 ## No credentials
 
 Never commit VPS passwords, API tokens, SSH private keys, or DNS provider credentials to this repository. Use GitHub Actions secrets only after the hosting provider and deployment architecture have been verified.
+
+
+## Privacy-preserving candidates reviewed (2026-12-20)
+
+These services are useful to distinguish from the custom recursive resolver this project needs.
+
+### Public RDNS — usable as a baseline, not as the project resolver
+
+- Project: https://public-rdns.com/
+- Public recursive DNS, no signup, no API key, no query logging claimed by its operator.
+- Plain DNS (Do53) over IPv4 and IPv6 is documented, including an unfiltered Open tier at `37.27.125.213`.
+- This is a third-party shared resolver. It does not let Wii-DNSploit install its own per-project DNS rules, and its operator's acceptable-use terms say not to hardcode the service in shipping appliances without contacting them.
+- It may be used for ordinary connectivity testing, but it is not the Wii-DNSploit endpoint.
+
+### Public ADNS — authoritative only
+
+- Project: https://public-adns.com/
+- Free authoritative DNS on UDP/TCP 53, zone files submitted by email, no web panel/API key, and no individual query logging claimed.
+- Requires control of a domain and submitting its zone. It only answers authoritatively for hosted zones; it does not provide recursive forwarding for arbitrary Wii internet lookups.
+- Therefore it cannot directly replace the Wii's normal system DNS resolver.
+
+### Bulletproof.cx — authoritative only
+
+- Project: https://bulletproof.cx/dns-hosting
+- Advertises free authoritative DNS, no email/phone/ID KYC, and no query logs.
+- Still requires a domain/zone and account number workflow; it is not a general-purpose recursive resolver and does not provide a custom Wii-facing recursive service.
+
+### Rejected as a direct solution
+
+Managed authoritative DNS providers (including ClouDNS, DNSExit, Gedo, PTRDNS, and similar services) host records for domains. They do not give this project a custom recursive DNS listener that can forward all unrelated queries while applying local rules. Some also require email or payment-card details, so they do not meet the user's stated privacy constraint.
+
+## Current conclusion
+
+No verified provider found so far meets all requirements simultaneously:
+1. No personal information, email, phone, ID, or payment card required.
+2. A persistent, publicly reachable service with UDP and TCP port 53.
+3. Custom DNS rules for Wii-DNSploit.
+4. Recursive forwarding for all ordinary DNS names.
+5. Safe query restrictions and abuse controls.
+
+Do not configure the Wii with an authoritative-only nameserver or a third-party recursive resolver and call it Wii-DNSploit. Continue researching only candidates that meet the full list. The successful Wii connectivity test with a public resolver proves basic DNS works; it does not validate a custom endpoint.
