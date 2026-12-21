@@ -1,0 +1,54 @@
+name: x10Hosting Nintendo Host Header Compatibility Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/x10-nintendo-host-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve x10Hosting origin
+        id: resolve
+        shell: bash
+        run: |
+          set -euo pipefail
+          IP="$(getent ahostsv4 wiidnsploit.x10.network | awk 'NR==1 {print $1}')"
+          test -n "$IP"
+          echo "ip=$IP" >> "$GITHUB_OUTPUT"
+          echo "Resolved x10Hosting IPv4: $IP"
+
+      - name: Request harmless EULA-style route with Nintendo Host header
+        shell: bash
+        env:
+          SERVER_IP: ${{ steps.resolve.outputs.ip }}
+        run: |
+          set -euo pipefail
+          HOSTNAME="cfh.wapp.wii.com"
+          PATH_TO_TEST="/eula/049/en.html"
+
+          STATUS="$(curl --silent --show-error --max-time 20 \
+            --resolve "${HOSTNAME}:80:${SERVER_IP}" \
+            --dump-header response-headers.txt \
+            --output response-body.txt \
+            --write-out "%{http_code}" \
+            "http://${HOSTNAME}${PATH_TO_TEST}")"
+
+          echo "HTTP_STATUS=${STATUS}"
+          echo "REMOTE_IP=${SERVER_IP}"
+          echo "--- RESPONSE HEADERS ---"
+          sed -n '1,40p' response-headers.txt
+          echo "--- RESPONSE BODY ---"
+          sed -n '1,60p' response-body.txt
+
+          if [ "${STATUS}" = "200" ] && grep -qi "WII DNSPLOIT ROUTE TEST" response-body.txt; then
+            echo "RESULT=PASS_HARMLESS_ROUTE_SERVED_FOR_NINTENDO_HOST_HEADER"
+          else
+            echo "RESULT=HOST_HEADER_COMPATIBILITY_NOT_CONFIRMED"
+            exit 1
+          fi
