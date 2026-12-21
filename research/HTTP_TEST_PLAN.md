@@ -337,3 +337,20 @@ Other new leads were not promoted:
 - Free Hosting Hub says websites are delivered through a global network, so direct origin/Host behavior is unknown.
 - CpanelFree explicitly advertises Cloudflare/WAF in its stack, making it a poor fit for this test.
 - VPSFree.io documents that shared IPv4 ports 80/443 are reserved; its own IPv6 would not satisfy the IPv4 DNS test.
+
+
+## LXI preflight review (2026-12-20)
+
+Rechecked LXI's current official hosting page and terms before proceeding:
+- Free plan remains €0 permanently, no credit card, up to five `lxi.be` subdomains, browser file manager, and email-confirmation provisioning.
+- The official page advertises automatic HTTPS, but does not document whether plain HTTP remains available or is redirected.
+- The terms require a confirmed email address and define a fair-use traffic policy. No relevant public statement was found about arbitrary Host-header acceptance, origin IP exposure, or custom DNS pointing to the hosting account. The page says domains from other registrars cannot currently be connected directly.
+- Therefore LXI is a **candidate for a harmless static-page test only after the user provisions a subdomain**; it is not yet suitable for a Wii DNS test.
+
+Next user-side action: create a free account and reserve a test-only subdomain at https://lxi.be/en/free-web-hosting. Do not buy a domain or select a paid plan. After email confirmation, publish only a harmless static marker page. Then test:
+1. `http://YOUR-SUBDOMAIN.lxi.be/marker.txt` returns HTTP 200 without redirect.
+2. The response body exactly matches the marker.
+3. A request to the resolved IPv4 with a synthetic Host header serves the marker (external test runner).
+4. No anti-bot challenge is returned.
+
+Do not use `cfh.wapp.wii.com` in tests. If LXI forces HTTPS, uses an edge proxy that rejects synthetic Host values, or does not expose a usable IPv4 endpoint, reject it. Do not change Wii DNS until all tests pass.
