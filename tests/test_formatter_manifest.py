@@ -51,5 +51,6 @@ def test_fat32_formatter_scope_and_write_gate():
     source = (ROOT / "homebrew" / "source" / "fat32_format.c").read_text(encoding="utf-8")
     assert "#define DNSA_FORMATTER_WRITE_ENABLED 0" in header
     assert "GPT protective MBR detected" in source
+    assert "is_supported_source_type" in source
     assert "build_plan(mbr, true" in source
     assert "fatMountSimple(\"sd\", &__io_wiisd)" in source
