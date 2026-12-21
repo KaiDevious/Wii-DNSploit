@@ -271,3 +271,22 @@ Sources:
 - Terms, including no free-tier support commitment: https://gratisvps.net/terms.html
 
 **Decision:** GratisVPS remains an unverified candidate, not a confirmed host. It is more promising than domain-proxy-only hosting because it provides root access, but there is not enough public documentation to justify signup for this specific task. The correct next step is a support clarification on external TCP/80 mapping; if unanswered or unavailable, reject it. Keep Wii DNS unchanged.
+
+
+## Follow-up: GratisVPS vs public IPv4 port requirements (2026-12-20)
+
+A fresh review of the provider's live plan page confirms the free KVM offer uses **shared IPv4 and IPv6**, not a dedicated public IPv4. It advertises a 1 Gbps shared port and root SSH, but the page still does not publish a per-instance inbound NAT port map or promise external TCP/80 forwarding. Its documentation about opening TCP/80 in UFW applies only to the guest firewall; it cannot create a public NAT mapping that the provider has not assigned.
+
+The distinction is important:
+- A self-managed Apache default virtual host can serve any HTTP Host value **after** a connection reaches the guest.
+- On shared IPv4/NAT, an inbound packet to public TCP/80 reaches the guest only if the provider routes that port there.
+- A provider HTTP/HTTPS domain proxy is not equivalent to direct TCP/80 forwarding and cannot be assumed to preserve the Wii's plain-HTTP request behavior.
+
+Simafri's own technical sheet also confirms its IPv4 website traffic is served through its front end under a domain the customer owns; its public IPv6 is assigned directly to the VPS. This is not a route to receive the Wii's IPv4 A-record request on the raw guest TCP/80 socket.
+
+Sources:
+- GratisVPS live plan: https://gratisvps.net/
+- GratisVPS firewall tutorial: https://gratisvps.net/manage/knowledgebase/11/Firewall-Rules-You-Should-Add-Immediately.html
+- Simafri technical/network details: https://www.simafri.com/en/free-vps/
+
+**Decision:** GratisVPS remains unverified and should not be signed up for until its operator explicitly confirms an inbound shared-IPv4 TCP/80 mapping to the guest. Simafri is rejected for this IPv4 test because its IPv4 front end is domain-based. No newly researched provider meets all constraints. Keep the Wii DNS unchanged.
