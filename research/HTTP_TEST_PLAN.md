@@ -227,3 +227,26 @@ Sources:
 1. a dedicated public IPv4 with inbound TCP/80 open; or
 2. an assigned public IPv4 port 80 forwarded to guest TCP/80 without a domain proxy.
 A provider-managed HTTP hostname proxy is insufficient unless the project can register and verify the hostname the Wii actually sends. Keep the Wii DNS unchanged.
+
+
+## KmerHosting free LXC network verified (2026-12-20)
+
+KmerHosting's current documentation resolves the outstanding question:
+
+- The free LXC VPS has no extra forwarded ports; it receives only a public SSH port.
+- HTTP and HTTPS on shared IPv4 ports 80/443 are delivered through a domain added in the provider's Domains tab.
+- The free instance has a private IPv4 behind the shared public IPv4; it does not receive a dedicated public IPv4.
+- The free VPS currently shows out of stock.
+- The offer is $0/no card, but requires sharing a promotional post in three groups/social posts and uploading screenshots; it renews monthly and is deleted seven days after an unrenewed expiry.
+
+This cannot provide direct arbitrary Host-header HTTP on shared IPv4 TCP/80. Its domain proxy is tied to a domain attached in the provider panel, which we do not control for Nintendo's EULA hostname. Reject for this project; do not complete the promotional signup steps.
+
+GratisVPS remains unverified. Its marketing page advertises a one-year KVM instance with shared IPv4/IPv6, root SSH and no card, but does not publish its inbound port map. Its support/documentation must explicitly confirm whether shared IPv4 TCP/80 can be forwarded directly to guest TCP/80 without a provider-managed domain proxy before signup.
+
+Sources:
+- KmerHosting free VPS offer, stock status and conditions: https://www.kmerhosting.com/services/free-vps
+- KmerHosting LXC networking and port map: https://kmerhosting.com/docs/services/lxc-vps
+- KmerHosting LXC server topology: https://kmerhosting.com/docs/services/lxc-vps
+- GratisVPS plan specifications: https://gratisvps.net/
+
+**Decision:** KmerHosting is ruled out for the required HTTP listener. The project still has no verified free/no-card endpoint with inbound public IPv4 TCP/80. Keep Wii DNS unchanged.
