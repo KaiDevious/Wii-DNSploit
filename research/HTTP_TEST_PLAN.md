@@ -19,7 +19,7 @@ The required test has **two independent hosting requirements**:
 | HOKAS | Free browser file manager/terminal, GitHub deployment, static and app hosting, free subdomain. | No documented guarantee of plain HTTP on port 80, a stable public IPv4, or catch-all handling of an unrelated Host header. Candidate only. |
 | Simafri Free VPS | Root-access VPS, public IPv6, websites served over shared IPv4 on HTTP and HTTPS. | Requires a domain name and routes website traffic through its own frontend; not shown to accept the Wii's unrelated Host header. Not a fit as documented. |
 | GratisVPS | Advertises a one-year free KVM VPS, root access, shared IPv4/IPv6, 5 TB monthly traffic, and email-only signup. | Shared IPv4 port mapping and public inbound port 80 are not specified clearly; arbitrary Host-header behavior is unverified. Do not treat the marketing page as proof. |
-| VPSFree.io | Advertises a free KVM VPS with root access, shared IPv4, and 20 public IPv4 ports (SSH plus 19 application ports). | The free plan's listed port allocation does not establish that public TCP port 80 is one of the available ports. It may require a reverse proxy or Cloudflare, which would need separate HTTP/Host-header verification. Candidate only. |
+| VPSFree.io | Free NAT VPS with shared IPv4 and a separate IPv6 address on supported plans. | **Rejected for this IPv4 test:** its own FAQ says ports 80 and 443 are reserved on the shared IPv4; those ports are available only on its IPv6 address or behind Cloudflare/tunnel. Free servers last 10 days, require sponsor steps to renew, and have no uptime guarantee. |
 | NearlyFreeSpeech.NET | Documents legacy HTTP support. | Does not provide per-site static IPv4 addresses; no verified path for receiving an unrelated Host header after an A rewrite. |
 
 Sources:
@@ -27,10 +27,10 @@ Sources:
 - [HOKAS free hosting](https://hokas.net/free-hosting) and [HOKAS static hosting](https://hokas.net/free-static-website-hosting)
 - [Simafri Free VPS](https://www.simafri.com/sg/free-vps/)
 - [GratisVPS](https://gratisvps.net/)
-- [VPSFree.io free VPS](https://vpsfree.io/) and [Linux VPS details](https://vpsfree.io/linux-vps)
+- [VPSFree.io free VPS](https://vpsfree.io/), [NAT VPS port limitations](https://vpsfree.io/blog/what-is-nat-vps), and [Terms of Service](https://vpsfree.io/terms)
 - [NearlyFreeSpeech.NET FAQ](https://www.nearlyfreespeech.net/help/faq)
 
-**Current blocker:** no candidate has yet demonstrated all of: publicly reachable TCP/80, no HTTP-to-HTTPS redirect, stable DNS target, and service of the expected request despite the rewritten hostname's Host header. Do not deploy or change Wii DNS based only on a provider's general “website hosting” claim.
+**Current blocker:** no candidate has yet demonstrated all of: publicly reachable IPv4 TCP/80, no HTTP-to-HTTPS redirect, stable DNS target, and service of the expected request despite the rewritten hostname's Host header. VPSFree.io is ruled out because its shared IPv4 reserves ports 80 and 443. Do not deploy or change Wii DNS based only on a provider's general “website hosting” claim.
 
 ## Goal
 
