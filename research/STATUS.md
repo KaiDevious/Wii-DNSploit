@@ -7,7 +7,7 @@
 - Wi-Fi
 - No hardware modifications planned
 
-## Current phase: controlled DNS observation and entry-point build validation
+## Current phase: controlled DNS observation and homebrew scaffold validation
 
 - [x] Repository and research structure.
 - [x] Loopback-only DNS resolver prototype with an explicit client allowlist.
@@ -23,12 +23,20 @@
 - [ ] Resolve CI toolchain container/build errors and obtain reproducible component artifacts.
 - [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
 - [x] Record the post-entry-point feature roadmap and module architecture.
-- [ ] Create a bootable Wii DNSploit homebrew application.
-- [ ] Verify menu input, SD access, and recovery mode on real hardware.
+- [x] Build a minimal Wii homebrew DOL in GitHub Actions.
+- [x] Add controller-driven menu scaffold, diagnostics placeholders, and DNSA FAT32 Formatter placeholder.
+- [ ] Test menu input and SD access on real Wii hardware.
+- [ ] Implement read-only SD/USB device and partition inspection.
+- [ ] Select and validate a Wii-compatible FAT32 formatting/partitioning implementation.
+- [ ] Implement formatting only after read-only detection, explicit target confirmation, and hardware validation.
+
+## Homebrew build status
+
+GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). These are CI build results, not proof of successful execution on a physical Wii. The FAT32 formatter menu entry is a warning/placeholder only; it cannot format media.
 
 ## Planned homebrew environment
 
-See [FEATURE_ROADMAP.md](FEATURE_ROADMAP.md) for the complete wishlist and [../homebrew/README.md](../homebrew/README.md) for the proposed module boundaries. The feature list is a design plan; none of the custom menus, browser, download manager, themes, sound system, or emulator integrations are currently implemented.
+See [FEATURE_ROADMAP.md](FEATURE_ROADMAP.md) for the complete wishlist and [../homebrew/README.md](../homebrew/README.md) for the proposed module boundaries. The custom menus, browser, download manager, themes, sound system, and emulator integrations are not yet implemented as complete features.
 
 ## Important distinction
 
