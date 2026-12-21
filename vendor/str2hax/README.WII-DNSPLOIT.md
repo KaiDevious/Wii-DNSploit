@@ -10,7 +10,7 @@ The original copyright notices and source files are preserved. This copy is incl
 
 ## Build and deployment
 
-Follow the upstream build instructions and requirements in the upstream README / release notes. The original project builds a compact loader and a web payload; its deployment also requires a DNS service that can answer the Wii's EULA hostname and a compatible HTTP host. GitHub Pages alone is not a DNS server and cannot accept arbitrary DNS UDP/TCP traffic.
+The upstream `create.sh` expects a `boot.elf` input to `payload/make_it.sh`, which generates `payload/payload.png`; that generated image is not present in the upstream source tree. The full final-site build therefore cannot be completed until a legitimate, user-supplied homebrew payload ELF is selected. The new `.github/workflows/str2hax-build.yml` checks the independently buildable chain builder, PowerPC loader, and loader stub without fetching or bundling an installer. The original project also requires a compatible HTTP host and DNS service for the Wii's EULA hostname. GitHub Pages alone is not a DNS server and cannot accept arbitrary DNS UDP/TCP traffic.
 
 No live DNS endpoint is configured by this repository, and no payload has been built or tested on the target console by this import.
 
