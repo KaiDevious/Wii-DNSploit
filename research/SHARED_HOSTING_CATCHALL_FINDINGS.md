@@ -4,26 +4,30 @@ Date: 2026-12-21
 
 ## Objective
 
-Find a no-cost HTTP host that can receive the Wii User Agreements request on plain TCP port 80 while the HTTP request retains:
+## Additional free VPS candidates screened
 
-- Host: cfh.wapp.wii.com
-- Path: /eula/049/en.html
+### AlaVPS — reject; do not sign up
 
-The host must route an unowned Nintendo hostname to our harmless marker page. A normal free subdomain or a custom-domain alias is not enough.
+AlaVPS advertises a free VPS with dedicated IPv4 and root access, which superficially appears to fit the network requirement. However, independent reputation and user reports are strongly negative:
 
-## Technical distinction
+- Trustpilot currently shows a 1.8/5 score from 15 reviews, with multiple recent reports that free VPS orders remain pending and support does not respond: https://www.trustpilot.com/review/alavps.com
+- ScamAdviser assigns a very low trust score and flags negative reviews: https://www.scamadviser.com/check-website/alavps.com
+- Gridinsoft reports a 6/100 trust score and unfavorable review sentiment: https://gridinsoft.com/online-virus-scanner/url/alavps-com
+- The provider's own checkout advertises a 120-day beta free VPS, which differs from the broad "free forever" claims on some landing pages: https://manage.alavps.com/index.php?rp=%2Fstore%2Ffree-vps-hosting
 
-DNS determines the destination address. The HTTP Host header remains the requested hostname. The web server or edge proxy must therefore accept an unknown Host header and route it to the intended site.
+Decision: reject. Do not submit personal information or create an account for this project. The claimed dedicated IPv4 and root access are marketing claims, not verified service delivery. No test was performed.
 
-Apache supports a default name-based virtual host: when no configured ServerName or ServerAlias matches an address/port pair, the first vhost for that pair receives the request. This behavior depends on server configuration and is not something a shared-hosting customer can assume or configure. See Apache documentation:
+### VPSFree.io — does not meet the current port requirement
 
-- https://httpd.apache.org/docs/current/en/vhosts/examples.html
-- https://httpd.apache.org/docs/2.4/vhosts/name-based.html
+Its free tier is a NAT VPS with shared IPv4 and 20 assigned public ports. The provider does not establish that public TCP port 80 is among the assignable ports; the published SSH example uses a high port. Its free instance is time-limited and renewed through a sponsor step. This is not a verified public port-80 endpoint: https://vpsfree.io/linux-vps
 
-LiteSpeed's documentation describes listener-to-vhost mappings and configured virtual hosts; shared-hosting customers generally cannot change the server-wide listener/default-vhost mapping:
+Decision: not suitable unless the provider can explicitly confirm that TCP/80 can be allocated and reached from the public internet. Do not assume the 20-port allowance includes port 80.
 
-- https://docs.openlitespeed.org/config/
-- https://docs.litespeedtech.com/lsws/native/
+### Simafri — not suitable for this test
+
+The free VPS is tied to a domain the user owns and verifies, has a public IPv6 address, and serves IPv4 websites through the provider's front end. That is not the same as a raw public IPv4 listener accepting an arbitrary Host header. Its domain ownership requirement also prevents using the Nintendo hostname. https://www.simafri.com/en/free-vps/
+
+Decision: reject for this test.
 
 ## Tested hosting results
 
