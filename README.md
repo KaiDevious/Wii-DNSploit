@@ -22,6 +22,7 @@ The project will not claim an exploit works until it has been reproduced and doc
 ## Repository layout
 
 - `dns/` — configurable DNS test resolver.
+- `vendor/str2hax/` — complete upstream str2hax source and assets, pinned to Fullmetal5 commit `44b0eda1fc8af55759e62fa8ca5789b319d244be` under GPL-3.0.
 - `research/` — protocol notes, exploit references, and test plans.
 - `tests/` — automated tests.
 - `.github/workflows/` — CI checks.
@@ -52,4 +53,4 @@ Use only on consoles and networks you own or are authorized to test. Do not redi
 
 ## Status
 
-See [research/STATUS.md](research/STATUS.md) and [research/TEST_PLAN.md](research/TEST_PLAN.md).
+See [research/STATUS.md](research/STATUS.md), [research/TEST_PLAN.md](research/TEST_PLAN.md), and the [vendored str2hax implementation](vendor/str2hax/README.WII-DNSPLOIT.md). The imported entry point is upstream code, not a newly discovered exploit.
