@@ -43,7 +43,7 @@ int main(void) {
     printf("\nSD card: %s\n", sd_ready ? "mounted" : "not available");
 
     const u32 common = WPAD_BUTTON_A | WPAD_BUTTON_B |
-                       WPAD_BUTTON_ONE | WPAD_BUTTON_TWO;
+                       WPAD_BUTTON_1 | WPAD_BUTTON_2;
     const u32 devkit_chord = common | WPAD_BUTTON_DOWN;
     const u32 kai_chord = common | WPAD_BUTTON_UP;
     bool chord_latched = false;
