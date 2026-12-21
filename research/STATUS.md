@@ -14,10 +14,13 @@
 - [x] Automated tests for resolver behavior and safety validation.
 - [x] DNS query-log fingerprinting and aggregate report comparison.
 - [x] GitHub Pages research control center deployed.
+- [x] Complete upstream str2hax source and assets imported under `vendor/str2hax/` with GPL-3.0 license and pinned source commit.
 - [x] Repeatable System Menu / Internet Channel observation matrix documented.
 - [ ] Collect real Wii baseline and service DNS captures.
 - [ ] Reproduce any observed network differences across repeated runs.
-- [ ] Research a safe, documented homebrew entry point using verified evidence.
+- [x] Identify and vendor the documented str2hax EULA entry-point implementation.
+- [ ] Build the imported implementation with a reproducible Wii toolchain.
+- [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
 
 ## Important distinction
 
