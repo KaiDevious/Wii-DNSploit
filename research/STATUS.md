@@ -26,13 +26,13 @@
 - [x] Build a minimal Wii homebrew DOL in GitHub Actions.
 - [x] Add controller-driven menu scaffold, diagnostics placeholders, and DNSA FAT32 Formatter placeholder.
 - [ ] Test menu input and SD access on real Wii hardware.
-- [ ] Implement read-only SD/USB device and partition inspection.
-- [ ] Select and validate a Wii-compatible FAT32 formatting/partitioning implementation.
+- [x] Add a read-only SD/USB sector-0 and primary-MBR inspection prototype (hardware validation pending).
+- [ ] Select and validate a Wii-compatible FAT32 formatting/partitioning implementation; FatFs `f_mkfs` research is documented, but compatibility with the project's libfat build is unverified.
 - [ ] Implement formatting only after read-only detection, explicit target confirmation, and hardware validation.
 
 ## Homebrew build status
 
-GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). These are CI build results, not proof of successful execution on a physical Wii. The FAT32 formatter menu entry is a warning/placeholder only; it cannot format media.
+GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). These are CI build results, not proof of successful execution on a physical Wii. The DNSA menu now opens a read-only SD/USB MBR inspection prototype. It cannot format media, parse GPT, or report verified full-device capacity. Hardware validation is still pending.
 
 ## Planned homebrew environment
 
@@ -53,3 +53,8 @@ The current resolver is deliberately restricted to loopback and a non-standard t
 ## Evidence standard
 
 Treat domain names as observations, not exploit leads by themselves. Keep raw logs private, redact unrelated client information before sharing, and repeat tests before treating a difference as reproducible. A feature becomes verified only after real-hardware tests and reproducible evidence.
+
+
+## FAT32 formatter research
+
+See [FAT32_FORMATTER.md](FAT32_FORMATTER.md) for the libogc storage-interface findings, read-only partition-inspection behavior, FatFs API research, and required safety gates. No destructive formatting code is implemented.
