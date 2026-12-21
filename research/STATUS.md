@@ -32,7 +32,7 @@
 
 ## Homebrew build status
 
-GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). These are CI build results, not proof of successful execution on a physical Wii. The DNSA menu now opens a read-only SD/USB MBR inspection prototype. It cannot format media, parse GPT, or report verified full-device capacity. Hardware validation is still pending.
+GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). The new read-only SD/USB inspection and menu integration compiled successfully in run [50709797044](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50709797044). A later small UI warning and USB-session adjustment are awaiting their own build. These are CI build results, not proof of successful execution on a physical Wii. The DNSA menu now opens a read-only SD/USB MBR inspection prototype. It cannot format media, parse GPT, or report verified full-device capacity. Hardware validation is still pending.
 
 ## Planned homebrew environment
 
