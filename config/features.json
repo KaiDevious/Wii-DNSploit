@@ -82,22 +82,33 @@
     {
       "id": "fat32-formatter",
       "name": "DNSA FAT32 formatter for SD cards and USB drives",
-      "status": "research",
+      "status": "prototype",
       "targets": [
         "SD",
         "USB"
       ],
       "destructive": true,
       "requirements": [
-        "explicit target selection",
-        "capacity and partition layout display",
-        "second confirmation before formatting",
-        "safe unmount and post-format verification",
-        "refuse ambiguous or unsupported layouts"
+        "explicit SD target selection",
+        "existing partition size and layout preview",
+        "final LBA read check and exact MBR revalidation",
+        "second confirmation naming target and partition size (implemented but currently locked)",
+        "safe unmount and post-format remount verification",
+        "refuse GPT, extended, multiple, malformed, or ambiguous layouts",
+        "USB formatting disabled until safe device identity selection exists"
       ],
       "forbiddenTargets": [
         "Wii NAND"
-      ]
+      ],
+      "implementedTargets": [
+        "SD"
+      ],
+      "disabledTargets": [
+        "USB"
+      ],
+      "supportedLayout": "Exactly one ordinary MBR primary partition; GPT, extended, multiple, and ambiguous layouts are refused.",
+      "capacitySemantics": "Displays the existing MBR partition extent, not verified physical-device capacity; reads the partition's final LBA before preflight succeeds.",
+      "writeGate": "Destructive writes are compile-time locked until read-only SD detection and target selection pass real-Wii hardware tests."
     }
   ],
   "storage": {
