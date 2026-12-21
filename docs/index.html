@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101322">
+<title>Wii DNSploit · Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e18;--panel:#151a2a;--line:#29324b;--text:#eef1ff;--muted:#a6aec8;--accent:#9b8cff;--good:#74d6a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#252044 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.55 system-ui,Segoe UI,sans-serif}
+main{max-width:960px;margin:auto;padding:32px 20px 64px}.top{display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#a99cff,#5144a7);display:grid;place-items:center;font-weight:900;color:white;font-size:22px}
+h1{font-size:clamp(25px,5vw,38px);margin:0}h2{font-size:20px;margin:0 0 12px}.muted{color:var(--muted)}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--good)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}.card{background:linear-gradient(145deg,#191f32,#121726);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}input,textarea,select{width:100%;background:#0d1220;border:1px solid var(--line);border-radius:9px;padding:11px;color:var(--text);font:inherit}
+button{background:var(--accent);color:#100e20;border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}button.secondary{background:#252d45;color:var(--text);border:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090d17;border:1px solid var(--line);border-radius:10px;padding:14px;color:#d7dcff}
+a{color:#b9afff}.notice{border-left:3px solid var(--accent);padding:9px 13px;background:#17182a;border-radius:5px;color:var(--muted)}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="logo">W</div><div><h1>Wii DNSploit</h1><div class="muted">Network research control center · v0.2 prototype</div></div></header>
+<p><span class="pill">LOCAL CONFIG GENERATOR</span></p>
+<div class="notice">This page generates a configuration file for the repository's test resolver. It does not connect to or control a running DNS server, and it does not install homebrew or execute code on a Wii.</div>
+<div class="grid">
+<section class="card"><h2>Target console</h2><div class="muted">Original Nintendo Wii</div><strong>System Menu 4.3 · Wi-Fi</strong></section>
+<section class="card"><h2>Infrastructure</h2><div class="muted">Resolver prototype</div><strong>Loopback-only · UDP/TCP test port 5353</strong></section>
+<section class="card"><h2>Deployment status</h2><div class="muted">Public DNS endpoint</div><strong>Not deployed</strong></section>
+</div>
+<section class="card"><h2>Generate test configuration</h2>
+<label for="listen">Listen address (keep loopback for local testing)</label><input id="listen" value="127.0.0.1">
+<label for="port">DNS port</label><input id="port" type="number" min="1" max="65535" value="5353">
+<label for="upstream">Upstream DNS IPv4</label><input id="upstream" value="1.1.1.1">
+<label for="host">Test hostname</label><input id="host" value="test.wii-dnsploit.invalid.">
+<label for="answer">Test IPv4 answer (documentation address)</label><input id="answer" value="192.0.2.10">
+<button id="generate">Generate JSON</button><button class="secondary" id="download">Download config</button>
+<pre id="output" aria-live="polite">{ "status": "Ready. Generate a local test configuration." }</pre>
+</section>
+<section class="card"><h2>Project links</h2>
+<p><a href="https://github.com/KaiDevious/Wii-DNSploit">Source repository</a></p>
+<p><a href="https://github.com/KaiDevious/Wii-DNSploit/actions">Automated test runs</a></p>
+<p><a href="https://github.com/KaiDevious/Wii-DNSploit/tree/main/research">Research notes and test plan</a></p>
+</section>
+<footer>Wii DNSploit is an independent research project and is not affiliated with Nintendo. Use only on devices and networks you are authorized to test.</footer>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let latest="";
+function build(){
+ const host=$("host").value.trim().replace(/\.$/,"").toLowerCase()+".";
+ const answer=$("answer").value.trim();
+ const ipv4=/^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/.test(answer);
+ const port=Number($("port").value);
+ if(!/^[a-z0-9.-]+\.$/.test(host)||host.includes(".."))throw Error("Enter a valid hostname.");
+ if(!ipv4)throw Error("Enter a valid IPv4 address.");
+ if(!Number.isInteger(port)||port<1||port>65535)throw Error("Port must be 1–65535.");
+ const listen=$("listen").value.trim(),upstream=$("upstream").value.trim();
+ if(!/^127\./.test(listen))throw Error("For this prototype, keep listen address on 127.0.0.1.");
+ if(!ipv4Address(upstream))throw Error("Upstream must be an IPv4 address.");
+ return {listen,port,upstream,upstream_port:53,allowed_clients:["127.0.0.1/32"],overrides:{[host]:answer}};
+}
+function ipv4Address(s){return /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/.test(s)}
+$("generate").addEventListener("click",()=>{try{latest=JSON.stringify(build(),null,2);$("output").textContent=latest}catch(e){$("output").textContent="Configuration error: "+e.message;latest=""}});
+$("download").addEventListener("click",()=>{if(!latest){$("generate").click();if(!latest)return}const a=document.createElement("a");const u=URL.createObjectURL(new Blob([latest],{type:"application/json"}));a.href=u;a.download="rules.json";a.click();URL.revokeObjectURL(u)});
+})();
+</script></body></html>
