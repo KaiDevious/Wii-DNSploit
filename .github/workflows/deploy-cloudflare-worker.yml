@@ -68,9 +68,7 @@ jobs:
           for path in /health /http-test/; do
             headers="$(mktemp)"
             body="$(mktemp)"
-            status="$(curl --silent --show-error --http1.1 --max-redirs 0 \\
-              --dump-header "$headers" --output "$body" \\
-              --write-out '%{http_code}' "$base$path")"
+            status="$(curl --silent --show-error --http1.1 --max-redirs 0 --dump-header "$headers" --output "$body" --write-out '%{http_code}' "$base$path")"
 
             echo "Plain HTTP $path returned status $status"
             cat "$headers"
