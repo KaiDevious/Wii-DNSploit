@@ -84,3 +84,18 @@ A pass requires the Wii to display the recognizable marker page and the host to 
 - Do not infer the console's region/language from the example `049/en.html`; verify the configured values independently if they become necessary.
 - DNS routing does not host content, bypass HTTPS validation, or provide code execution.
 - This plan tests network delivery only. It does not implement or validate an exploit.
+
+
+## Cloudflare Workers HTTP ingress review (2026-12-20)
+
+Cloudflare's current Workers documentation distinguishes ordinary Workers from Pages: Workers can receive HTTP and HTTPS requests, while Pages deployments may enforce HTTPS. The project's `workers.dev` endpoint is therefore worth testing over plain HTTP as a transport check, but it is **not by itself a solution to the original Host-header requirement**.
+
+A DNS A-record rewrite changes the destination IP, not the HTTP `Host` header. A Wii request to a rewritten hostname still carries that original hostname. Cloudflare documents `workers.dev` as a route for the Worker-assigned `<worker>.<account>.workers.dev` hostname; custom domains and route patterns are attached to zones the account controls. The project does not control `wapp.wii.com`, so it cannot attach a Worker route for `cfh.wapp.wii.com`. Sending that Host header to a workers.dev edge IP is not proven to invoke this Worker and must not be treated as a working proxy.
+
+Sources:
+- https://developers.cloudflare.com/workers/reference/protocols/
+- https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
+- https://developers.cloudflare.com/workers/configuration/routing/
+- https://github.com/sveltejs/kit/issues/15446 (reported distinction between Pages HTTP redirect and Workers HTTP handling)
+
+**Decision:** Do not change Wii DNS and do not deploy a proxy assumption based on workers.dev. A viable next host must provide a public IPv4 listener on TCP/80 that accepts the project's test Host header and can either serve the static marker directly or run a small, allowlisted reverse proxy to AwardSpace. A generic public/open proxy is not acceptable. Test exact Host-header routing before any Wii-side change.
