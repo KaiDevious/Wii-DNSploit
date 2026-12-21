@@ -38,6 +38,12 @@ static bool is_extended_type(u8 type) {
     return type == 0x05 || type == 0x0F || type == 0x85;
 }
 
+static bool is_supported_source_type(u8 type) {
+    /* Common FAT, FAT32, and exFAT/NTFS MBR types; refuse EFI/Linux/unknown types. */
+    return type == 0x06 || type == 0x07 || type == 0x0B ||
+           type == 0x0C || type == 0x0E;
+}
+
 static bool build_plan(const u8 *mbr, bool end_sector_readable,
                        Fat32FormatPlan *plan, char *message, size_t message_size) {
     unsigned int i;
@@ -62,8 +68,9 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
             return false;
         }
         if (type == 0 || entry_count == 0 || is_extended_type(type) ||
+            !is_supported_source_type(type) ||
             (entry[0] != 0x00 && entry[0] != 0x80)) {
-            snprintf(message, message_size, "Malformed, extended, or invalid boot-flag entry. Refusing to format.");
+            snprintf(message, message_size, "Malformed, unsupported, extended, or invalid boot-flag entry. Refusing to format.");
             return false;
         }
         populated++;
