@@ -20,7 +20,7 @@ The repository contains an early Wii homebrew application scaffold and a CI-buil
 
 See [FAT32_FORMATTER.md](../research/FAT32_FORMATTER.md) for the current device-inspection prototype, library research, and write-safety gates.
 
-The main-menu item now opens a read-only SD/USB sector-0 inspection prototype. It checks MBR signatures and reports basic primary-partition metadata. It does not format anything, parse GPT, or determine verified full-device capacity; hardware testing is still required. A real implementation needs a verified Wii-compatible FAT32 formatting and, if needed, partitioning library; libfat mounting support alone is not a formatter.
+The main-menu item now opens a read-only SD/USB sector-0 inspection prototype. It checks MBR signatures and reports basic primary-partition metadata. It does not format anything, parse GPT, or determine verified full-device capacity; hardware testing is still required. libogc currently selects the first supported USB mass-storage device, so disconnect other USB drives during inspection. This is not a safe target-selection mechanism for future formatting. A real implementation needs a verified Wii-compatible FAT32 formatting and, if needed, partitioning library; libfat mounting support alone is not a formatter.
 
 Implementation order:
 1. Read-only enumeration of SD and USB block devices.
