@@ -99,10 +99,11 @@ static void show_format_preview(void) {
         snprintf(formatter_report, sizeof(formatter_report),
             "%s\n\nWARNING: FORMATTING ERASES ALL FILES ON THIS SD PARTITION.\n"
             "The formatter preserves the existing one-partition MBR layout.\n"
+            "The FAT32 engine is implemented, but destructive writes are LOCKED until read-only SD detection and target selection are hardware-tested.\n"
             "USB formatting is disabled until safe device identification is available.\n\n"
-            "Press A to continue to the final confirmation. Press B to cancel.",
+            "This screen is a read-only preview. Press B to return.",
             inspection);
-        detail_action = DETAIL_FORMAT_PREVIEW;
+        detail_action = DETAIL_NONE;
     } else {
         snprintf(formatter_report, sizeof(formatter_report),
             "SD formatting is unavailable.\n\n%s\n\n"
