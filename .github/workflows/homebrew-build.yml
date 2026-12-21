@@ -32,7 +32,6 @@ jobs:
               export PATH="$DEVKITPPC/bin:$PATH"
               test -f "$DEVKITPPC/wii_rules"
               command -v powerpc-eabi-gcc
-              make clean
               make
               test -s boot.dol
             '
