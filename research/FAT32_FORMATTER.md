@@ -56,4 +56,4 @@ References:
 9. Keep USB disabled until unique device/LUN identity and explicit target selection are implemented and tested.
 10. Never expose Wii NAND as a formatter target.
 
-The current state is a compiled prototype, not a hardware-verified formatter.
+The current state is a compiled prototype, not a hardware-verified formatter. The Homebrew build passed in [run 50712149407](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50712149407), and the latest Python test suite passed in [run 50712172043](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50712172043). The DOL keeps destructive formatting locked; no user data has been written or erased by this prototype.
