@@ -34,7 +34,7 @@ The project will not claim an exploit works until it has been reproduced and doc
 - `vendor/str2hax/` — complete upstream str2hax source and assets, pinned to Fullmetal5 commit `44b0eda1fc8af55759e62fa8ca5789b319d244be` under GPL-3.0.
 - `research/` — protocol notes, exploit references, feature roadmap, and test plans.
 - `homebrew/` — planned homebrew architecture and module boundaries.
-- `config/features.json` — machine-readable feature plan.
+- `config/features.json` — machine-readable feature plan, including the planned DNSA FAT32 formatter for SD and USB.
 - `tests/` — automated tests.
 - `.github/workflows/` — CI checks.
 
