@@ -133,3 +133,23 @@ Sources:
 - TheUltraHost student verification: https://theultrahost.com/students
 
 **Current conclusion:** No researched free provider is presently verified to give this project an IPv4 TCP/80 listener that accepts the original Host header. Do not sign up for GratisVPS or TheUltraHost just to test an unverified assumption. The next useful step is to identify a provider with explicit port-forwarding documentation for external TCP/80, or a legitimate free IPv4 VM with unrestricted inbound web ports; then test with a harmless, fixed-response virtual host (not a general-purpose proxy). Keep Wii DNS unchanged.
+
+
+## NAT VPS and domain-proxy checks (2026-12-20)
+
+Two additional providers were checked against the exact requirement:
+
+| Provider | Verified network design | Decision |
+|---|---|---|
+| VPSFree.io | Its own documentation says shared IPv4 ports 80 and 443 belong to the host; free VPS gets 20 assigned ports, but not public IPv4 TCP/80. | Rejected for this test. |
+| 1Free.eu | Shared IPv4 NAT with 3-15 assigned forwarded ports. Public HTTP/HTTPS is delivered through a host reverse proxy only after attaching a domain in its panel; that proxy terminates HTTPS and forwards to the VPS. The free trial is 30 days, but outside Europe card verification is required; ongoing plans are paid. | Rejected for current constraints: not a lasting free/no-card service for a US signup, and the domain proxy is not a raw arbitrary-Host TCP/80 listener. |
+
+The 1Free.eu proxy documentation does say it forwards the original `Host` header to the configured VPS backend, but only for a domain explicitly registered in its control panel. It cannot be configured for Nintendo's `cfh.wapp.wii.com`, which the project does not own. The proxy also provisions TLS, so its behavior must not be assumed equivalent to an unencrypted end-to-end HTTP origin.
+
+Sources:
+- VPSFree NAT/port limitation: https://vpsfree.io/blog/what-is-nat-vps
+- 1Free.eu VPS network and trial terms: https://1free.eu/en/vps
+- 1Free.eu HTTP/HTTPS domain proxy behavior: https://1free.eu/en/faq/kategoria/vps/jak-podlaczyc-wlasna-domene-lub-subdomene-do-vps-proxy-httphttps
+- 1Free.eu forwarded ports: https://1free.eu/en/faq/kategoria/vps/czym-sa-przekierowane-porty-nat-w-vps-i-jak-je-wykorzystac
+
+**Decision:** These findings do not produce a suitable host. Continue to leave Wii DNS unchanged. The viable-host checklist remains: stable public IPv4 TCP/80, plain HTTP without forced HTTPS, catch-all handling for the controlled test Host header, no JavaScript/cookie challenge, and no signup payment or card requirement.
