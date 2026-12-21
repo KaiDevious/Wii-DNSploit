@@ -37,7 +37,7 @@ def test_fat32_formatter_scope_and_write_gate():
     assert formatter["disabledTargets"] == ["USB"]
     assert formatter["destructive"] is True
     assert "Wii NAND" in formatter["forbiddenTargets"]
-    assert "single MBR primary partition" in formatter["supportedLayout"]
+    assert "Exactly one ordinary MBR primary partition" in formatter["supportedLayout"]
     assert "not verified physical-device capacity" in formatter["capacitySemantics"]
     assert "compile-time locked" in formatter["writeGate"]
     requirements = set(formatter["requirements"])
