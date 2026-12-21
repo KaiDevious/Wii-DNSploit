@@ -57,4 +57,39 @@ jobs:
           curl --fail --silent --show-error "$base/http-test/" | tee http-test.html
           grep -q 'Wii DNSploit HTTP Test' http-test.html
 
-          echo "Worker deployment and HTTP smoke tests passed."
+          echo "Worker deployment and HTTPS smoke tests passed."
+
+      - name: Verify plain HTTP ingress without following redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="http://wii-dnsploit.kssteele89.workers.dev"
+
+          for path in /health /http-test/; do
+            headers="$(mktemp)"
+            body="$(mktemp)"
+            status="$(curl --silent --show-error --http1.1 --max-redirs 0 \\
+              --dump-header "$headers" --output "$body" \\
+              --write-out '%{http_code}' "$base$path")"
+
+            echo "Plain HTTP $path returned status $status"
+            cat "$headers"
+            if [ "$status" != "200" ]; then
+              echo "::error::Plain HTTP $path did not return HTTP 200 without a redirect."
+              cat "$body"
+              exit 1
+            fi
+            if grep -qi '^location:' "$headers"; then
+              echo "::error::Plain HTTP $path returned a redirect Location header."
+              exit 1
+            fi
+
+            if [ "$path" = "/health" ]; then
+              grep -q '"ok": true' "$body"
+            else
+              grep -q 'Wii DNSploit HTTP Test' "$body"
+            fi
+            rm -f "$headers" "$body"
+          done
+
+          echo "Plain HTTP ingress returned both expected responses without redirects."
