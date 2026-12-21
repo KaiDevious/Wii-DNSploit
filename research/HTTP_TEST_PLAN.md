@@ -21,6 +21,7 @@ The required test has **two independent hosting requirements**:
 | GratisVPS | Advertises a one-year free KVM VPS, root access, shared IPv4/IPv6, 5 TB monthly traffic, and email-only signup. | Shared IPv4 port mapping and public inbound port 80 are not specified clearly; arbitrary Host-header behavior is unverified. Do not treat the marketing page as proof. |
 | VPSFree.io | Free NAT VPS with shared IPv4 and a separate IPv6 address on supported plans. | **Rejected for this IPv4 test:** its own FAQ says ports 80 and 443 are reserved on the shared IPv4; those ports are available only on its IPv6 address or behind Cloudflare/tunnel. Free servers last 10 days, require sponsor steps to renew, and have no uptime guarantee. |
 | NearlyFreeSpeech.NET | Documents legacy HTTP support. | Does not provide per-site static IPv4 addresses; no verified path for receiving an unrelated Host header after an A rewrite. |
+| InfinityFree | Free hosting, free provider-issued subdomains, browser file manager, and shared web hosting. Its support forum explicitly says HTTPS is not automatically enforced; site owners add their own redirect rules. | **Best current candidate, not yet hardware-verified.** Use the provider-issued subdomain as the exact rewritten hostname so the HTTP Host header matches the configured virtual host. The account dashboard provides a Website IP, but direct-IP browsing is not supported because the address is shared. Verify that the assigned Website IP accepts port 80 and serves the subdomain when that hostname is sent in the Host header. |
 
 Sources:
 - [Render hosting](https://render.com/docs/web-services) and [Render static sites](https://render.com/docs/static-sites)
@@ -29,8 +30,12 @@ Sources:
 - [GratisVPS](https://gratisvps.net/)
 - [VPSFree.io free VPS](https://vpsfree.io/), [NAT VPS port limitations](https://vpsfree.io/blog/what-is-nat-vps), and [Terms of Service](https://vpsfree.io/terms)
 - [NearlyFreeSpeech.NET FAQ](https://www.nearlyfreespeech.net/help/faq)
+- [InfinityFree free hosting and subdomains](https://www.infinityfree.com/)
+- [InfinityFree: HTTPS is not automatically enforced](https://forum.infinityfree.com/t/changes-to-ssl-for-free-subdomains/110169)
+- [InfinityFree: find the Website IP and configure a domain](https://forum.infinityfree.com/t/how-to-point-your-domain-to-infinityfree-from-other-nameservers/97235)
+- [InfinityFree: shared IPs require the domain Host header](https://forum.infinityfree.com/t/assigned-ip-address-fails-to-bring-up-my-site/74775)
 
-**Current blocker:** no candidate has yet demonstrated all of: publicly reachable IPv4 TCP/80, no HTTP-to-HTTPS redirect, stable DNS target, and service of the expected request despite the rewritten hostname's Host header. VPSFree.io is ruled out because its shared IPv4 reserves ports 80 and 443. Do not deploy or change Wii DNS based only on a provider's general “website hosting” claim.
+**Current best candidate: InfinityFree.** Its free subdomain can provide the hostname that the shared web server expects in the HTTP Host header, and the provider says HTTPS is not automatically enforced. The remaining verification is account-specific: obtain the assigned Website IP, then test `http://<chosen-subdomain>/<marker-path>` and confirm the server returns the marker page without a redirect. Also confirm that rewriting that exact subdomain to the Website IP preserves the correct virtual-host response. VPSFree.io is ruled out because its shared IPv4 reserves ports 80 and 443. Do not change Wii DNS until the exact endpoint passes these checks.
 
 ## Goal
 
