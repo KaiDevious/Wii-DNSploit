@@ -29,6 +29,31 @@ The free VPS is tied to a domain the user owns and verifies, has a public IPv6 a
 
 Decision: reject for this test.
 
+## Additional provider screening
+
+### KmerHosting Free VPS — not a port-80 solution
+
+Current provider documentation says the free LXC VPS uses a shared public IPv4 address, one assigned TCP port for SSH, the same port number over UDP, and HTTPS website access through its Domains tab. It does not document arbitrary inbound TCP/80 forwarding or plain HTTP on a customer-selected port.
+
+- Documentation: https://kmerhosting.com/docs/services/free-vps
+
+Decision: not suitable unless support confirms public inbound TCP/80 can be assigned directly and does not pass through a hostname-based HTTPS front end.
+
+### VPSFree.io — port 80 still unconfirmed
+
+Current plan documentation says the NAT VPS receives 20 public IPv4 ports and shows SSH on port 20000. It does not say users can request port 80 or choose the assigned port numbers.
+
+- Documentation: https://vpsfree.io/linux-vps
+
+Decision: not suitable for now. The existence of 20 mapped ports does not prove port 80 is among them.
+
+### Apache default-vhost clarification
+
+Apache's documentation confirms that when multiple name-based virtual hosts share an address/port, an unknown Host header is served by the first matching vhost in configuration order. A provider would have to make our account that default vhost or give us control of the server's default-vhost configuration. A generic default website page is not the same as routing unknown Host requests into a customer's document root.
+
+- https://httpd.apache.org/docs/2.4/vhosts/details.html
+- https://httpd.apache.org/docs/2.4/vhosts/examples.html
+
 ## Tested hosting results
 
 ### x10Hosting
