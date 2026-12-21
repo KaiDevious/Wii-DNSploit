@@ -290,7 +290,7 @@ static void enter_selection(void) {
 int main(void) {
     video_start();
     WPAD_Init();
-    sd_ready = fatInitDefault();
+    sd_ready = fatMountSimple("sd", &__io_wiisd);
     draw_current();
 
     const u32 common = WPAD_BUTTON_A | WPAD_BUTTON_B |
