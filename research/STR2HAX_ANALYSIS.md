@@ -69,3 +69,34 @@ The upstream repository is GPL-3.0. The mirrored upstream license is retained at
 ## Research conclusion
 
 str2hax is now a primary architectural reference for Wii DNSploit. The immediate research priority is to characterize the Wii's User Agreements network request and the HTTP behavior it expects, while keeping DNS, hosting, and payload questions separate. No exploit execution or compatibility result should be claimed until independently tested and recorded.
+
+
+## Confirmed EULA request format
+
+WiiBrew documents the EULA web resource as:
+
+`http://cfh.wapp.wii.com/eula/XXX/YY.html`
+
+- Hostname: `cfh.wapp.wii.com`
+- Scheme: plain HTTP
+- `XXX`: Nintendo-assigned country code stored in the Wii's regional configuration.
+- `YY`: ISO language code.
+- Example only: `049/en.html` is the United States / English page. Do not assume this path for a console until its configured country and language are checked.
+- The EULA interface expects the returned document title to be `End User License Agreement`.
+
+References:
+- WiiBrew, EULA resource format, country/language mapping, and required title: https://wiibrew.org/wiki/EULA
+- WiiBrew, str2hax architecture and DNS redirection explanation: https://wiibrew.org/wiki/Str2hax
+
+This is published reference behavior, not yet a packet capture from our own Wii.
+
+## Next controlled observation
+
+1. Preserve the Wii's current working network configuration; do not change unrelated devices.
+2. Before opening User Agreements, note the current time in the NextDNS log.
+3. Open the Wii's User Agreements screen and advance to the agreement display.
+4. Inspect only the new DNS events for `cfh.wapp.wii.com`; record timestamp, query type, and whether the event was allowed or rewritten. Do not share unrelated device queries or profile credentials.
+5. If the hostname appears, that confirms the Wii requested the documented host at DNS level. It does not prove the HTTP response was received or that the exploit ran.
+6. If it does not appear, repeat once after checking the log time window and whether the EULA screen actually attempted to load. Record the absence as an observation, not proof that the host is unused.
+
+Do not create a rewrite for Nintendo's production EULA hostname as part of this observation. First establish the actual request and console region/language. Keep any later HTTP-host test on a controlled hostname and harmless page.
