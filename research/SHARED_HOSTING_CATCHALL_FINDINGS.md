@@ -114,6 +114,33 @@ Decision: reject; do not submit personal information.
 
 The latest provider documentation makes the NAT limitation explicit: VPSFree's shared IPv4 reserves ports 80/443 for the host, while TheUltraHost does not disclose its forwarded port numbers. Neither supplies a verified public IPv4 TCP/80 endpoint. The search remains open only for a free provider that explicitly confirms public IPv4 port 80 plus unknown-Host/default-vhost routing.
 
+
+## Further shared-hosting screening (2026-12-21)
+
+### Endless Hosting — not verified; setup-fee waiver required
+
+The provider advertises a free shared-hosting tier with DirectAdmin, 300 MB storage, subdomains, and 5 GB bandwidth. Its signup page currently says the free plan has a $3 setup fee intended to deter spam, with a waiver application for qualifying users. It does not document a customer-configurable server-wide default virtual host or unknown-Host routing.
+
+- https://theendlessweb.com/
+
+Decision: not a clean $0 signup and not verified for the required Host behavior. Do not sign up unless the fee is explicitly waived and support confirms unknown Host routing first.
+
+### x10Hosting — existing account remains a confirmed negative test
+
+The current public plan offers free subdomains and up to three domains, but the user's actual synthetic request with Host: cfh.wapp.wii.com returned the generic LiteSpeed 404. The provider's current free-plan description does not claim default-vhost control.
+
+- https://www.x10hosting.com/
+
+Decision: do not repeat the test or create another account; the relevant behavior has already been tested and failed.
+
+### Why direct-IP support is not enough
+
+A provider may let a customer access a website using its assigned server IP or a temporary hostname. That does not prove that a request with Host: cfh.wapp.wii.com will be routed to that account. Name-based hosting selects the site using the HTTP Host header, so the server's default virtual-host configuration is the decisive setting.
+
+- MDN Host header explanation: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Host
+- Apache default-vhost behavior: https://httpd.apache.org/docs/current/en/vhosts/examples.html
+
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
