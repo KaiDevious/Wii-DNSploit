@@ -189,3 +189,21 @@ Sources:
 - Community report of pending activation/card verification: https://lemmy.world/post/44610080
 
 **Conclusion:** These marketing offers do not establish a trustworthy, provisionable free dedicated-IPv4 server. Do not use them as a shortcut. The project still has no verified provider satisfying no-card signup, stable public IPv4, inbound TCP/80, and direct handling of the original Host header. Keep the Wii DNS unchanged.
+
+
+## Clarification: arbitrary Host header on a self-managed server (2026-12-20)
+
+The Host-header requirement is simpler on a raw VPS than on shared hosting or a provider-managed reverse proxy. An ordinary HTTP/1.1 request includes the requested hostname in its `Host` header. On a self-managed Apache server, the first/default virtual host for the listening IP:port receives requests whose Host value does not match any configured named virtual host. Apache documents this default-vhost behavior explicitly.
+
+This means a raw VPS does **not** need to own or register `wapp.wii.com`, and it does not need a special proxy. It only needs to receive the connection on public TCP/80 and serve one fixed harmless page from its default virtual host. The Host header is not an obstacle if the server is under our control. The hard gate is network reachability: an assigned shared-NAT port such as 20000 cannot substitute for external TCP/80 because the Wii will connect to port 80.
+
+GratisVPS is now the only previously identified no-card VPS candidate worth a *documentation-only* follow-up: its current offer says shared IPv4/IPv6 and KVM/root, but the public offer does not state whether external TCP/80 is forwarded to a guest port. Do not create an account until that specific question is answered by its documentation/support. If its port map cannot reserve external TCP/80, reject it.
+
+For a later authorized test on a suitable raw VPS, configure a default virtual host that serves only the static marker directory and logs requests. Do not configure a forward proxy, dynamic URL fetcher, or relay. Validate from an external runner using an explicit Host header and a fixed path before changing any Wii DNS setting.
+
+Sources:
+- HTTP Host header semantics (MDN): https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Host
+- Apache default virtual host selection: https://httpd.apache.org/docs/current/en/vhosts/examples.html
+- GratisVPS current free-tier network description (shared IPv4/IPv6, no external port map details): https://gratisvps.net/
+
+**Decision:** Focus remaining provider research on explicit inbound public TCP/80 port mapping for a raw VPS. Do not keep treating arbitrary Host-header routing as a separate provider feature when we control the HTTP server. No provider has yet passed the external TCP/80 test; Wii DNS remains unchanged.
