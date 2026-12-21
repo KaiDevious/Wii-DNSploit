@@ -263,6 +263,53 @@ A third-party service directory reports the free VPS offer as unfulfilled/dead, 
 
 Decision: remain rejected; do not create an account or submit information.
 
+
+## HostPeppy deeper review (2026-12-21)
+
+Official pages reviewed:
+- Trial details: https://hostpeppy.com/vps-hosting-trial
+- Terms: https://hostpeppy.com/terms-and-conditions
+- Cancellation/refund and identity policy: https://hostpeppy.com/cancellations-and-refunds
+- Contact: https://hostpeppy.com/contact-us
+- About/company information: https://hostpeppy.com/about-us
+
+### What the provider explicitly claims
+
+The trial page currently says:
+- dedicated IPv4, not shared or NAT;
+- full root SSH access;
+- "no port restrictions" and ability to configure the firewall;
+- no card/payment method required;
+- manual review, with trial activation generally within 4–24 hours on business days;
+- 72-hour trial and 48-hour data-retrieval grace period;
+- the provider's trial infrastructure is in India;
+- trial application asks for project/use-case details and contact information.
+
+This is stronger than the previous evidence: the provider explicitly claims no port restrictions. However, it does not explicitly state that inbound public IPv4 TCP/80 is open at the network edge, nor that an unknown Host header can be served by the customer's Apache default vhost. Root access makes configuring Apache likely, but cannot override an upstream provider firewall if one exists.
+
+### Important account/privacy and policy caveats
+
+- The cancellation/refund page says users of its services must provide accurate, verifiable account information and may be asked for KYC/identity documents. This appears broader than the trial page's "no complicated verification" language. Ask whether a US trial applicant must provide ID, address, or other documents before submitting any personal information.
+- The trial page asks for a WhatsApp number. Do not provide one unless the user explicitly approves.
+- The terms prohibit port scanning, brute-force attacks, network abuse, and illegal activity. Our intended test is a single harmless HTTP marker page and a few controlled HTTP requests to our own server, not port scanning. Describe the use case honestly and ask the provider to approve it.
+- The trial is explicitly temporary and data is erased after the grace period. Do not place irreplaceable data there.
+- The provider is India-based and the trial is in an Indian datacenter; latency from the US may be high. The user only needs a brief connectivity test, so latency is not automatically disqualifying.
+- Company/about page says HostPeppy Private Limited was incorporated in August 2026 and identifies Net2Secure as its parent company. This is provider-published information, not independent verification of service quality.
+
+### Current decision
+
+HostPeppy remains the strongest lead found so far, but it is **not yet verified for the Wii use case**. Do not apply, provide WhatsApp/personal details, upload identity documents, or accept any paid upgrade without explicit user approval.
+
+Before any application, obtain written answers from support:
+1. Is a US applicant eligible for the free 72-hour trial?
+2. Is any ID/KYC/address/WhatsApp verification required? If yes, exactly what?
+3. Is inbound public IPv4 TCP port 80 open from arbitrary external networks, not merely locally allowed by the VPS firewall?
+4. Can the trial user configure Apache's first/default vhost so a request with Host: cfh.wapp.wii.com serves the account's own marker page?
+5. Is plain HTTP allowed without forced HTTPS or an edge proxy redirect?
+6. Is a single harmless HTTP marker page and a small number of controlled requests for compatibility testing permitted under the trial's acceptable-use policy?
+
+Support contact published by the provider: support@hostpeppy.com. No message has been sent.
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
