@@ -290,3 +290,25 @@ Sources:
 - Simafri technical/network details: https://www.simafri.com/en/free-vps/
 
 **Decision:** GratisVPS remains unverified and should not be signed up for until its operator explicitly confirms an inbound shared-IPv4 TCP/80 mapping to the guest. Simafri is rejected for this IPv4 test because its IPv4 front end is domain-based. No newly researched provider meets all constraints. Keep the Wii DNS unchanged.
+
+
+## Support clarification prepared for GratisVPS (2026-12-20)
+
+The current official GratisVPS plan page now explicitly says the free plan includes **shared IPv4 and IPv6 addresses**. It does not publish a port-forwarding table. The contact page says account/server questions can be submitted through a client-area ticket or by email and that replies usually arrive within a few working days. Do not create an account only to ask this question if the public contact email is usable; if the contact form requires an account, wait for a public answer or reject the candidate rather than signing up speculatively.
+
+Suggested support question (send only if desired):
+
+> Hello, I'm evaluating the free KVM VPS for a small static HTTP test server. Your free plan lists shared IPv4 and IPv6. Does the free plan provide an inbound public IPv4 TCP port 80 mapping directly to the guest's TCP port 80? If not, what exact external TCP port(s) are assigned to each VPS, and can external port 80 be assigned specifically? Is inbound IPv6 TCP port 80 available directly on the guest's public IPv6 address? I need a direct static web server listener, not a provider-managed domain proxy or reverse proxy. Thank you.
+
+Interpretation:
+- **Pass for IPv4 plan:** support explicitly confirms external shared-IPv4 TCP/80 is mapped to guest TCP/80.
+- **Conditional only:** external high port mapped to guest TCP/80. This can test an ordinary browser URL with an explicit port, but does not meet the Wii EULA request, which uses default HTTP port 80.
+- **Not a pass:** only guest firewall configuration, an assigned SSH port, provider domain proxy, or inbound IPv6 only.
+- **If no reply:** leave candidate unverified; do not sign up just to discover its port map.
+
+Official references:
+- Free plan and shared address types: https://gratisvps.net/
+- Contact details and support response expectations: https://gratisvps.net/contact.php
+- Client-area ticket instructions: https://gratisvps.net/manage/knowledgebase/6/Understanding-Your-Client-Area.html
+
+**Decision:** No account has been created and no provider has passed the required external IPv4 TCP/80 test. Keep the Wii DNS unchanged until a direct answer and an external marker-page test are available.
