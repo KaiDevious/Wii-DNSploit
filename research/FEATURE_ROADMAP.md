@@ -60,6 +60,8 @@ Current feature status: all user-facing system features below are **Planned** or
 - [ ] Validate paths, reject traversal, avoid overwriting without confirmation, and write to a temporary file before final rename.
 - [ ] SD card browser with folders, rename, delete, and safe eject guidance.
 - [ ] Optional backup/export of Wii DNSploit settings to SD.
+- [ ] **FAT32 Formatter (DNSA):** offer SD-card and USB-drive targets, detect device/partition and capacity, show a clear destructive warning, require a second confirmation naming the target, unmount before formatting, create a compatible FAT32 volume, then remount and verify it.
+- [ ] Formatter must refuse ambiguous/multiple-partition layouts it cannot safely identify; never format Wii NAND or any unselected device. USB support must be tested across supported adapters and devices.
 - [ ] Never store passwords, Wi-Fi credentials, or private tokens in plaintext configuration.
 
 ## E. Performance and stability
