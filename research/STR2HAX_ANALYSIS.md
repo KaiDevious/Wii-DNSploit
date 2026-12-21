@@ -100,3 +100,41 @@ This is published reference behavior, not yet a packet capture from our own Wii.
 6. If it does not appear, repeat once after checking the log time window and whether the EULA screen actually attempted to load. Record the absence as an observation, not proof that the host is unused.
 
 Do not create a rewrite for Nintendo's production EULA hostname as part of this observation. First establish the actual request and console region/language. Keep any later HTTP-host test on a controlled hostname and harmless page.
+
+
+## Source-level EULA replacement behavior (2026-12-20)
+
+The vendored source confirms that str2hax replaces the **web document shown inside the EULA viewer**; it does not rewrite the Wii's stored agreement, modify System Menu files, or change the console's accepted-agreement state.
+
+### Request routing
+
+- `vendor/str2hax/htaccess_redirect` rewrites requests matching `/eula/(country)/(language)` to `/haxs/(language)`.
+- The country component is used to match the request pattern but is not passed into the replacement path.
+- `vendor/str2hax/htaccess_handler` routes missing files in the replacement directory to its `index.html` handler and configures HTML files for the hosting provider's PHP handler.
+- `vendor/str2hax/create.sh` assembles the replacement directory with the generated HTML, `payload.png`, and `rd.png`, then packages it as `site.zip`.
+
+### What the Wii-facing HTML does
+
+The source `index.html`:
+
+- Sets the document title to exactly `End User License Agreement`, matching the title expected by the Wii EULA interface.
+- Displays a waiting message and the `rd.png` graphic.
+- Loads `payload.png` as a hidden image and starts its browser-side routine from the image-load callback.
+- Contains generated JavaScript input inserted by the build process; it is not a normal legal-agreement document.
+
+The browser-side code is exploit-specific. For this project, record its existence and role without treating a successful HTML load as evidence that memory corruption, a loader, or a payload executed.
+
+### Practical interpretation
+
+The apparent EULA change is therefore a **server-side content substitution**: the Wii still opens its normal User Agreements interface and requests the normal EULA URL, while the server's rewrite rules return a different HTML document with the expected title. The DNS resolver alone cannot perform this substitution; the HTTP server must receive the original Host header, apply the path rewrite, and serve the replacement document and its referenced assets.
+
+### Evidence boundary
+
+This behavior is confirmed by source inspection of the vendored files:
+
+- `vendor/str2hax/index.html`
+- `vendor/str2hax/htaccess_redirect`
+- `vendor/str2hax/htaccess_handler`
+- `vendor/str2hax/create.sh`
+
+It does not establish that Wii DNSploit currently has a compatible host, that the user's Wii received a replacement page, or that the exploit works on the user's console. The current Cloudflare Workers and AwardSpace Host-header tests both failed to provide the required original-host routing. Keep the Wii's DNS unchanged until a controlled, harmless host test passes.
