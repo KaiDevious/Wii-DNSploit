@@ -4,7 +4,7 @@
 
 The homebrew application has a read-only sector-0 inspection prototype for the Wii SD interface and the libogc USB mass-storage interface. It reads the first 512-byte sector, checks for the MBR signature, and reports primary partition entry metadata. It does not mount USB volumes, parse GPT, determine full device capacity, or write sectors. This inspection is a prototype and still needs hardware validation.
 
-The Wii SD interface is exposed by libogc as `__io_wiisd` through `sdcard/wiisd_io.h`. USB mass storage is exposed as `__io_usbstorage` through `ogc/usbstorage.h`. Both are `DISC_INTERFACE`-style block interfaces. USB startup performs USB host and mass-storage initialization; the storage interface can enumerate a mass-storage device and read sectors.
+The Wii SD interface is exposed by libogc as `__io_wiisd` through `sdcard/wiisd_io.h`. USB mass storage is exposed as `__io_usbstorage` through `ogc/usbstorage.h`. Both are `DISC_INTERFACE`-style block interfaces. USB startup performs USB host and mass-storage initialization; the storage interface can enumerate a mass-storage device and read sectors. The current libogc interface selects the first supported mass-storage device/LUN it finds; it does not provide a user-facing identity picker in this prototype. Disconnect other USB drives during inspection. Never treat this scan as safe device selection for formatting.
 
 References:
 - [libogc SD interface header](https://github.com/devkitPro/libogc/blob/master/gc/sdcard/wiisd_io.h)
