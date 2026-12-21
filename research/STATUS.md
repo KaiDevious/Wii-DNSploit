@@ -27,12 +27,14 @@
 - [x] Add controller-driven menu scaffold, diagnostics placeholders, and DNSA FAT32 Formatter placeholder.
 - [ ] Test menu input and SD access on real Wii hardware.
 - [x] Add a read-only SD/USB sector-0 and primary-MBR inspection prototype (hardware validation pending).
-- [ ] Select and validate a Wii-compatible FAT32 formatting/partitioning implementation; FatFs `f_mkfs` research is documented, but compatibility with the project's libfat build is unverified.
-- [ ] Implement formatting only after read-only detection, explicit target confirmation, and hardware validation.
+- [x] Add a guarded SD FAT32 formatter prototype for one existing MBR primary partition; destructive writes remain compile-time locked.
+- [ ] Hardware-test SD detection, MBR partition preview, and final-LBA read on the actual Wii.
+- [ ] Enable SD formatting only after the read-only hardware tests and confirmation UI are verified.
+- [ ] Add safe USB identity selection before implementing USB formatting.
 
 ## Homebrew build status
 
-GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). The new read-only SD/USB inspection and menu integration compiled successfully in run [50709797044](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50709797044). A later small UI warning and USB-session adjustment are awaiting their own build. These are CI build results, not proof of successful execution on a physical Wii. The DNSA menu now opens a read-only SD/USB MBR inspection prototype. It cannot format media, parse GPT, or report verified full-device capacity. Hardware validation is still pending.
+GitHub Actions successfully compiled and uploaded the `boot.dol` artifact in run [50708618698](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698). The controller-menu scaffold build also passed in run [50708374249](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249). The read-only SD/USB inspection and menu integration compiled successfully in run [50709797044](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50709797044). The SD FAT32 formatting prototype and two-stage confirmation UI compiled in run [50711663806](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50711663806), commit `ff988cfe025c586d37dae8692175b07a353e3482`; artifact [wii-dnsploit-homebrew](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50711663806/artifacts/17400038439). Subsequent safety-review commits are awaiting their own build. These are CI build results, not proof of execution on a physical Wii. The formatter currently supports only an existing single MBR SD partition; destructive writes are compile-time locked pending hardware validation. USB writes remain disabled.
 
 ## Planned homebrew environment
 
@@ -57,4 +59,4 @@ Treat domain names as observations, not exploit leads by themselves. Keep raw lo
 
 ## FAT32 formatter research
 
-See [FAT32_FORMATTER.md](FAT32_FORMATTER.md) for the libogc storage-interface findings, read-only partition-inspection behavior, FatFs API research, and required safety gates. No destructive formatting code is implemented.
+See [FAT32_FORMATTER.md](FAT32_FORMATTER.md) for the custom FAT32 metadata writer, supported single-MBR-partition scope, compile-time write lock, and hardware-validation gates.
