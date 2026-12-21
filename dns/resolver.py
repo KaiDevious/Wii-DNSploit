@@ -24,8 +24,14 @@ def load_config(path: str | Path) -> dict[str, Any]:
     missing = required - data.keys()
     if missing:
         raise ValueError(f"Missing config keys: {', '.join(sorted(missing))}")
-    ipaddress.ip_address(data["listen"])
+    listen_ip = ipaddress.ip_address(data["listen"])
     ipaddress.ip_address(data["upstream"])
+    if not listen_ip.is_loopback:
+        raise ValueError("The prototype resolver may bind only to a loopback address")
+    if not isinstance(data["allowed_clients"], list) or not data["allowed_clients"]:
+        raise ValueError("allowed_clients must be a non-empty list")
+    if not isinstance(data["overrides"], dict):
+        raise ValueError("overrides must be a JSON object")
     if not 1 <= int(data["port"]) <= 65535 or not 1 <= int(data["upstream_port"]) <= 65535:
         raise ValueError("Ports must be between 1 and 65535")
     data["allowed_clients"] = [ipaddress.ip_network(x, strict=False) for x in data["allowed_clients"]]
