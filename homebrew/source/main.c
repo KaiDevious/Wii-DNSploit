@@ -147,6 +147,7 @@ static void enter_selection(void) {
                     "SD card: %s\n%s\n\n"
                     "USB drive: %s\n%s\n\n"
                     "No sectors were written. No media was formatted.\n"
+                    "USB scan uses libogc first-device selection; disconnect other USB drives during inspection.\n"
                     "Partition lengths are reported in sectors; full device capacity and GPT parsing are not yet supported.\n"
                     "Unsupported or unclear layouts must not be formatted.",
                     sd.detected ? "detected" : "not detected",
