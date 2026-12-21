@@ -19,6 +19,7 @@
 - [ ] Collect real Wii baseline and service DNS captures.
 - [ ] Reproduce any observed network differences across repeated runs.
 - [x] Identify and vendor the documented str2hax EULA entry-point implementation.
+- [x] Document str2hax architecture, component boundaries, evidence gaps, and Wii DNSploit implications in [STR2HAX_ANALYSIS.md](STR2HAX_ANALYSIS.md).
 - [x] Add a component-build workflow for the chain builder, PowerPC loader, and loader stub.
 - [ ] Resolve CI toolchain container/build errors and obtain reproducible component artifacts.
 - [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
@@ -30,7 +31,7 @@
 - [x] Add a guarded SD FAT32 formatter prototype for one existing MBR primary partition; destructive writes remain compile-time locked.
 - [ ] Hardware-test SD detection, MBR partition preview, and final-LBA read on the actual Wii.
 - [ ] Enable SD formatting only after the read-only hardware tests and confirmation UI are verified.
-- [ ] Add safe USB identity selection before implementing USB formatting.
+- [ ] Add safe USB identity selection before implementing USB formatting
 
 ## Homebrew build status
 
@@ -55,7 +56,6 @@ The current resolver is deliberately restricted to loopback and a non-standard t
 ## Evidence standard
 
 Treat domain names as observations, not exploit leads by themselves. Keep raw logs private, redact unrelated client information before sharing, and repeat tests before treating a difference as reproducible. A feature becomes verified only after real-hardware tests and reproducible evidence.
-
 
 ## FAT32 formatter research
 
