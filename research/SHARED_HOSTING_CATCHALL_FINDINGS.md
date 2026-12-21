@@ -212,6 +212,57 @@ Do not treat a provider's advertised dedicated IPv4 as verified until the servic
 
 No provider has passed all three checks in this research.
 
+
+## Strongest new lead: HostPeppy 72-hour VPS trial (2026-12-21)
+
+HostPeppy's official trial page advertises a temporary Linux VPS with a dedicated IPv4, full root SSH, and no payment method, lasting 72 hours plus a 48-hour read-only/retrieval grace period. Applications are manually reviewed, usually 4–24 hours, and require full name, email, WhatsApp number, and intended-use details.
+
+- Official trial page: https://hostpeppy.com/vps-hosting-trial
+
+Relevant published claims:
+- Dedicated IPv4, explicitly not shared or NAT.
+- Full root SSH access.
+- No card, UPI, or other payment method required.
+- Trial automatically expires; no auto-billing.
+- 72 hours live access, then 48-hour grace period.
+- Manual approval and project-use application required.
+- Trial is hosted in an Indian datacenter.
+- The FAQ says there are no port restrictions, but the provider has not specifically confirmed inbound TCP/80 for this project.
+
+Decision: **promising but unverified**. This is the first new candidate in this round that explicitly advertises a dedicated IPv4 and root access for a short free trial. Do not submit the application or any personal/WhatsApp details without the user's explicit approval. Before applying, ask support to confirm:
+1. inbound public IPv4 TCP port 80 is open and not filtered;
+2. unencrypted HTTP is allowed and not redirected to HTTPS;
+3. the user has full control of Apache/Nginx default virtual-host behavior, so Host: cfh.wapp.wii.com can serve the marker page;
+4. the trial is available to a US applicant and no payment details or identity documents are required.
+
+If approved, first test the server with a harmless marker page from an external network using the exact original Host header. Do not change Wii DNS unless that test passes and the user separately approves a Wii-side test.
+
+## Other new leads rejected
+
+### Vertex Nodes — free IPv6, paid/credit-based IPv4
+
+The advertised free KVM VPS includes IPv6, while a dedicated public IPv4 is an optional 2,500-BOLTs upgrade. This is not a $0 public IPv4 endpoint. The site also describes a prepaid credit system for resource upgrades.
+
+- https://vertexnodes.top/vps
+
+Decision: reject for the no-cost IPv4 requirement.
+
+### RackNerd / AdminBolt giveaway — time-limited giveaway, not a standing free plan
+
+A third-party summary describes a 12-month VPS giveaway with dedicated IPv4, but it is a promotion/participation event rather than a continuously available provider free tier. The original promotion terms and current availability have not been verified from an official source.
+
+- https://www.likacloud.com/deals/vps/racknerd-free-vps-adminbolt-giveaway-12-months/
+
+Decision: do not treat as a current candidate until an official RackNerd/LowEndTalk announcement confirms that entries are still open and the exact terms.
+
+### AlaVPS — new independent service listing reinforces rejection
+
+A third-party service directory reports the free VPS offer as unfulfilled/dead, with multiple reports of accepted orders remaining pending or inaccessible. This is consistent with prior negative reports.
+
+- https://fshy.ajam.dev/p/alavps/
+
+Decision: remain rejected; do not create an account or submit information.
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
