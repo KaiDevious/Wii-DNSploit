@@ -161,6 +161,25 @@ A provider's generic server welcome page, "default domain" redirect, parked doma
 
 - Apache documentation: https://httpd.apache.org/docs/current/en/vhosts/examples.html
 
+
+## Additional VPS candidate: NeoHeberg — IPv4 requires payment
+
+NeoHeberg advertises a free VPS with root access, 512 MB RAM, 5 GB storage, and a public IPv6 address. Its pricing page lists a dedicated IPv4 address as an optional add-on costing €1.50/month. The free tier therefore does not meet our public IPv4 port-80 requirement at $0.
+
+- https://neoheberg.fr/en/prices
+
+Decision: reject for this project. Do not add the paid IPv4 option; paid provisioning is not authorized.
+
+## Current search result
+
+Recent screening has not found a new provider that simultaneously offers:
+- a free public IPv4 address (not merely IPv6 or NAT port mappings);
+- inbound TCP port 80;
+- plain HTTP without forced HTTPS;
+- control of the default virtual host or raw TCP forwarding that preserves the original Host header.
+
+Do not treat a public IPv6 address, a shared NAT port range, a custom-domain website front end, or a free web-hosting subdomain as equivalent to this requirement.
+
 ## Conclusion
 
 No verified free service currently meets all requirements:
