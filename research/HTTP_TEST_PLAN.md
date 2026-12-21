@@ -408,3 +408,20 @@ Other alternatives checked:
 - x10Hosting remains unavailable for new free signups due to scheduled maintenance.
 - AeonFree's own support forum confirms its free-hosting browser-verification system blocks automated/external requests unless JavaScript and cookies work; unsuitable for this Wii compatibility test.
 - Pagey can publish static pages instantly, including anonymous uploads, but its public documentation does not establish plain HTTP or arbitrary Host-header behavior; not promoted over TinkerHost for this test.
+
+
+## Current Cloudflare Worker deployment verification (2026-12-21)
+
+The Worker is now deployed at:
+
+- `https://wii-dnsploit.kssteele89.workers.dev/`
+- `https://wii-dnsploit.kssteele89.workers.dev/health`
+- `https://wii-dnsploit.kssteele89.workers.dev/http-test/`
+
+GitHub Actions deployment run [50879545859](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50879545859) completed successfully on commit `e91d9679325daf6b04e062dc093e56ae9206267b`. The Wrangler deployment step and the workflow's `Verify deployed endpoints` step both passed. The earlier failed run was caused by a stale smoke-test hostname (`kssteele87`); PR #2 corrected it to the deployed `kssteele89` hostname.
+
+**What this proves:** Cloudflare accepted the deployment, and the automated checks reached the Worker on its assigned `workers.dev` hostname and validated the expected health and HTTP-test responses.
+
+**What this does not prove:** It does not establish that the Wii can reach the service, that a request sent to an arbitrary/original Host header will route to this Worker, or that the endpoint is compatible with the Wii's HTTP/TLS behavior. The existing unrelated-Host test failure remains valid for the earlier Worker hostname and no new arbitrary-Host test has been run against this deployment. Do not change Wii DNS or redirect Nintendo production hostnames based on this deployment check.
+
+**Next gate:** perform separate transport checks against the new Worker hostname (including plain HTTP behavior), then continue searching for a controlled test hostname and server architecture that can serve the Wii's actual request. Hardware validation is still required.
