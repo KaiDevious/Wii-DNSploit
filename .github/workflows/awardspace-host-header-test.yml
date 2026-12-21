@@ -1,0 +1,28 @@
+name: AwardSpace Host Header Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request AwardSpace using the Wii EULA hostname
+        shell: bash
+        run: |
+          set +e
+          curl --verbose --max-time 20 \
+            --resolve cfh.wapp.wii.com:80:185.176.43.102 \
+            http://cfh.wapp.wii.com/http-test.html \
+            --output response-body.txt \
+            --write-out '\nHTTP_STATUS=%{http_code}\nREMOTE_IP=%{remote_ip}\n'
+          result=$?
+          echo "CURL_EXIT=$result"
+          echo "--- RESPONSE BODY (first 100 lines) ---"
+          if [ -f response-body.txt ]; then
+            sed -n '1,100p' response-body.txt
+          fi
+          exit 0
