@@ -2,8 +2,47 @@
 #include <wiiuse/wpad.h>
 #include <fat.h>
 #include <stdio.h>
+#include <string.h>
 
 static void *framebuffer;
+static bool sd_ready;
+
+typedef enum {
+    SCREEN_HOME,
+    SCREEN_DEVKIT,
+    SCREEN_KAI,
+    SCREEN_DETAIL
+} Screen;
+
+static Screen screen = SCREEN_HOME;
+static int selection = 0;
+static int detail_return_selection = 0;
+static const char *detail_title = "";
+static const char *detail_text = "";
+
+static const char *home_items[] = {
+    "System diagnostics",
+    "SD card status",
+    "Theme preview",
+    "About Wii DNSploit"
+};
+static const int home_count = sizeof(home_items) / sizeof(home_items[0]);
+
+static const char *devkit_items[] = {
+    "System information",
+    "Storage status",
+    "Network status",
+    "Back"
+};
+static const int devkit_count = sizeof(devkit_items) / sizeof(devkit_items[0]);
+
+static const char *kai_items[] = {
+    "Mod profiles",
+    "Plugin manager",
+    "Restore settings",
+    "Back"
+};
+static const int kai_count = sizeof(kai_items) / sizeof(kai_items[0]);
 
 static void video_start(void) {
     VIDEO_Init();
@@ -19,28 +58,133 @@ static void video_start(void) {
     if (mode->viTVMode & VI_NON_INTERLACE) VIDEO_WaitVSync();
 }
 
-static void show_home(void) {
-    printf("\x1b[2;0H");
-    printf("Wii DNSploit - Homebrew foundation\n");
+static void clear_screen(void) {
+    printf("\x1b[2J\x1b[H");
+}
+
+static void show_detail(const char *title, const char *text) {
+    screen = SCREEN_DETAIL;
+    detail_title = title;
+    detail_text = text;
+    clear_screen();
+    printf("Wii DNSploit - %s\n", detail_title);
+    printf("----------------------------------\n\n");
+    printf("%s\n\n", detail_text);
+    printf("Press B to return. HOME exits.\n");
+}
+
+static void draw_menu(const char *title, const char **items, int count) {
+    clear_screen();
+    printf("Wii DNSploit - %s\n", title);
     printf("----------------------------------\n");
-    printf("Development scaffold - not a finished menu.\n\n");
-    printf("Planned modules:\n");
-    printf("  Main Menu / menu switcher\n");
-    printf("  DevKit Menu: A + 1 + 2 + DOWN + B\n");
-    printf("  Kai's Mod Menu: A + 1 + 2 + UP + B\n");
-    printf("  Themes / startup sound / SD downloads\n");
-    printf("  Browser / emulators / diagnostics\n\n");
-    printf("Hold the requested chord to preview a menu screen.\n");
-    printf("Press HOME to exit.\n");
+    for (int i = 0; i < count; i++) {
+        printf("%s %s\n", i == selection ? ">" : " ", items[i]);
+    }
+    printf("\nA: Select   UP/DOWN: Move   B: Back\n");
+    printf("HOME: Exit\n");
+}
+
+static void draw_current(void) {
+    switch (screen) {
+        case SCREEN_HOME:
+            draw_menu("Main Menu", home_items, home_count);
+            printf("\nDevKit shortcut: A + 1 + 2 + DOWN + B\n");
+            printf("Kai's Mod Menu: A + 1 + 2 + UP + B\n");
+            printf("SD card: %s\n", sd_ready ? "mounted" : "not available");
+            break;
+        case SCREEN_DEVKIT:
+            draw_menu("DevKit Menu", devkit_items, devkit_count);
+            printf("\nDiagnostics interface preview.\n");
+            break;
+        case SCREEN_KAI:
+            draw_menu("Kai's Mod Menu", kai_items, kai_count);
+            printf("\nMod management interface preview.\n");
+            break;
+        case SCREEN_DETAIL:
+            show_detail(detail_title, detail_text);
+            break;
+    }
+}
+
+static void enter_selection(void) {
+    if (screen == SCREEN_HOME) {
+        switch (selection) {
+            case 0:
+                show_detail("System diagnostics",
+                    "Wii DNSploit homebrew foundation is running.\n"
+                    "Controller input: active.\n"
+                    "This build does not modify system titles or NAND.");
+                break;
+            case 1:
+                show_detail("SD card status",
+                    sd_ready ? "The SD card mounted successfully." :
+                               "No usable SD card is currently mounted.\n"
+                               "Insert a compatible SD card and restart.");
+                break;
+            case 2:
+                show_detail("Theme preview",
+                    "Theme switching is planned but not implemented yet.\n"
+                    "The current build uses the standard text interface.");
+                break;
+            case 3:
+                show_detail("About",
+                    "Wii DNSploit - homebrew foundation.\n"
+                    "This is an early development build, not an exploit installer.");
+                break;
+        }
+    } else if (screen == SCREEN_DEVKIT) {
+        switch (selection) {
+            case 0:
+                show_detail("System information",
+                    "System diagnostics are a placeholder in this build.\n"
+                    "No firmware or hardware modifications are performed.");
+                break;
+            case 1:
+                show_detail("Storage status",
+                    sd_ready ? "SD: mounted." : "SD: unavailable.");
+                break;
+            case 2:
+                show_detail("Network status",
+                    "Network diagnostics are not implemented yet.\n"
+                    "No network requests are made by this menu.");
+                break;
+            case 3:
+                screen = SCREEN_HOME;
+                selection = 0;
+                draw_current();
+                break;
+        }
+    } else if (screen == SCREEN_KAI) {
+        switch (selection) {
+            case 0:
+                show_detail("Mod profiles",
+                    "Per-game mod profiles are planned.\n"
+                    "No mods are loaded or applied by this build.");
+                break;
+            case 1:
+                show_detail("Plugin manager",
+                    "Plugin loading is not implemented.\n"
+                    "This build does not execute downloaded files.");
+                break;
+            case 2:
+                show_detail("Restore settings",
+                    "No settings have been changed by this build.\n"
+                    "A recovery workflow will be added before any write features.");
+                break;
+            case 3:
+                screen = SCREEN_HOME;
+                selection = 0;
+                draw_current();
+                break;
+        }
+    }
 }
 
 int main(void) {
     video_start();
     WPAD_Init();
-
-    bool sd_ready = fatInitDefault();
-    show_home();
-    printf("\nSD card: %s\n", sd_ready ? "mounted" : "not available");
+    sd_ready = fatInitDefault();
+    draw_current();
 
     const u32 common = WPAD_BUTTON_A | WPAD_BUTTON_B |
                        WPAD_BUTTON_1 | WPAD_BUTTON_2;
@@ -58,38 +202,43 @@ int main(void) {
         if ((held & devkit_chord) == devkit_chord) {
             if (!chord_latched) {
                 chord_latched = true;
-                printf("\x1b[2;0H");
-                printf("Wii DNSploit - DevKit Menu preview\n");
-                printf("-----------------------------------\n");
-                printf("Shortcut recognized.\n\n");
-                printf("Planned diagnostics:\n");
-                printf("  System / build information\n");
-                printf("  SD and network status\n");
-                printf("  Logs and test tools\n");
-                printf("  Safe configuration / recovery\n\n");
-                printf("This is a preview, not a real DevKit environment.\n");
-                printf("Release buttons to return. HOME exits.\n");
+                screen = SCREEN_DEVKIT;
+                selection = 0;
+                draw_current();
             }
         } else if ((held & kai_chord) == kai_chord) {
             if (!chord_latched) {
                 chord_latched = true;
-                printf("\x1b[2;0H");
-                printf("Kai's Mod Menu - preview\n");
-                printf("-------------------------\n");
-                printf("Shortcut recognized.\n\n");
-                printf("Planned mod manager:\n");
-                printf("  Per-game mod profiles\n");
-                printf("  Enable / disable plugins\n");
-                printf("  Compatibility information\n");
-                printf("  Restore original settings\n\n");
-                printf("This is a preview, not a working mod loader.\n");
-                printf("Release buttons to return. HOME exits.\n");
+                screen = SCREEN_KAI;
+                selection = 0;
+                draw_current();
             }
         } else if (chord_latched) {
             chord_latched = false;
-            show_home();
-            printf("\nSD card: %s\n", sd_ready ? "mounted" : "not available");
         }
+
+        if (!chord_latched && screen != SCREEN_DETAIL) {
+            int count = screen == SCREEN_HOME ? home_count :
+                        screen == SCREEN_DEVKIT ? devkit_count : kai_count;
+            if (pressed & WPAD_BUTTON_UP) {
+                selection = (selection + count - 1) % count;
+                draw_current();
+            } else if (pressed & WPAD_BUTTON_DOWN) {
+                selection = (selection + 1) % count;
+                draw_current();
+            } else if (pressed & WPAD_BUTTON_A) {
+                enter_selection();
+            } else if ((pressed & WPAD_BUTTON_B) && screen != SCREEN_HOME) {
+                screen = SCREEN_HOME;
+                selection = 0;
+                draw_current();
+            }
+        } else if (screen == SCREEN_DETAIL && (pressed & WPAD_BUTTON_B)) {
+            screen = screen == SCREEN_DETAIL ? SCREEN_HOME : screen;
+            selection = detail_return_selection;
+            draw_current();
+        }
+
         VIDEO_WaitVSync();
     }
 
