@@ -28,7 +28,7 @@
 - [x] Document str2hax architecture, component boundaries, evidence gaps, and Wii DNSploit implications in [STR2HAX_ANALYSIS.md](STR2HAX_ANALYSIS.md).
 - [x] Add a build workflow that packages the Wii DNSploit homebrew ELF into the vendored str2hax EULA site.
 - [x] Verify the integrated homebrew + str2hax build and artifact in GitHub Actions (build run 50935197801).
-- [x] Add an Apache mod_rewrite integration test for the packaged EULA route to CI.\n- [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
+- [x] Pass an Apache mod_rewrite integration test against the generated EULA archive in CI (run 50936785076).\n- [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
 - [x] Record the post-entry-point feature roadmap and module architecture.
 - [x] Build a minimal Wii homebrew DOL in GitHub Actions.
 - [x] Add controller-driven menu scaffold, diagnostics placeholders, and DNSA FAT32 Formatter placeholder.
