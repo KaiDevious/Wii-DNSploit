@@ -12,7 +12,7 @@ if [[ -z "$archive" || ! -s "$archive" ]]; then
     exit 2
 fi
 
-for command in apache2ctl a2enmod a2ensite a2dissite curl unzip; do
+for command in apache2ctl a2enmod a2ensite a2dissite a2enconf a2disconf curl unzip; do
     command -v "$command" >/dev/null 2>&1 || {
         echo "Missing required command: $command" >&2
         exit 2
@@ -23,14 +23,15 @@ archive="$(realpath -- "$archive")"
 tmp="$(mktemp -d /tmp/wii-dnsploit-apache-test.XXXXXX)"
 site_name="000-wii-dnsploit-str2hax-ci"
 site_conf="/etc/apache2/sites-available/${site_name}.conf"
-site_enabled="/etc/apache2/sites-enabled/${site_name}.conf"
+servername_conf="/etc/apache2/conf-available/wii-dnsploit-ci-servername.conf"
 was_default_enabled=0
 [[ -e /etc/apache2/sites-enabled/000-default.conf ]] && was_default_enabled=1
 
 cleanup() {
     apache2ctl stop >/dev/null 2>&1 || true
     a2dissite "$site_name" >/dev/null 2>&1 || true
-    rm -f -- "$site_conf"
+    a2disconf wii-dnsploit-ci-servername >/dev/null 2>&1 || true
+    rm -f -- "$site_conf" "$servername_conf"
     if [[ "$was_default_enabled" -eq 1 ]]; then
         a2ensite 000-default >/dev/null 2>&1 || true
     fi
@@ -39,12 +40,15 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$tmp/site"
+chmod 755 "$tmp" "$tmp/site"
 unzip -q "$archive" -d "$tmp/site"
 test -s "$tmp/site/.htaccess"
 test -s "$tmp/site/haxs/.htaccess"
 test -s "$tmp/site/haxs/index.html"
 test -s "$tmp/site/haxs/payload.png"
 
+printf 'ServerName localhost\n' >"$servername_conf"
+a2enconf wii-dnsploit-ci-servername >/dev/null
 a2enmod rewrite >/dev/null
 a2dissite 000-default >/dev/null 2>&1 || true
 
@@ -80,20 +84,26 @@ if [[ "$ready" -ne 1 ]]; then
     exit 1
 fi
 
-curl --fail --silent --show-error \
+if ! curl --fail --silent --show-error \
     -H 'Host: cfh.wapp.wii.com' \
     -D "$tmp/eula.headers" \
     -o "$tmp/eula.html" \
-    http://127.0.0.1/eula/049/en.html
+    http://127.0.0.1/eula/049/en.html; then
+    cat "$tmp/error.log" >&2 || true
+    exit 1
+fi
 
 grep -Eiq '^HTTP/[0-9.]+ 200([[:space:]]|$)' "$tmp/eula.headers"
 grep -Fq '<title>End User License Agreement</title>' "$tmp/eula.html"
 
-curl --fail --silent --show-error \
+if ! curl --fail --silent --show-error \
     -H 'Host: cfh.wapp.wii.com' \
     -D "$tmp/payload.headers" \
     -o "$tmp/payload.png" \
-    http://127.0.0.1/haxs/payload.png
+    http://127.0.0.1/haxs/payload.png; then
+    cat "$tmp/error.log" >&2 || true
+    exit 1
+fi
 
 grep -Eiq '^HTTP/[0-9.]+ 200([[:space:]]|$)' "$tmp/payload.headers"
 grep -Eiq '^Content-Type: image/png' "$tmp/payload.headers"
