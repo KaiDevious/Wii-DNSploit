@@ -9,7 +9,7 @@
 
 static void *framebuffer;
 static bool sd_ready;
-static char formatter_report[640];
+static char formatter_report[768];
 static Fat32FormatPlan pending_sd_plan;
 
 typedef enum {
