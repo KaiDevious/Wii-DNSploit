@@ -67,7 +67,8 @@ jobs:
           cp -a docs/. site/
           install -m 0644 build/str2hax-site.zip site/downloads/str2hax-site.zip
           test -s site/downloads/str2hax-site.zip
-          sha256sum site/downloads/str2hax-site.zip
+          (cd site/downloads && sha256sum str2hax-site.zip > str2hax-site.zip.sha256)
+          cat site/downloads/str2hax-site.zip.sha256
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -82,3 +83,5 @@ jobs:
       - name: Deploy public research/download site
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Report public Pages URL
+        run: echo "Pages URL: ${{ steps.deployment.outputs.page_url }}"
