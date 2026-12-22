@@ -19,6 +19,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
   build-entry-point:
@@ -52,3 +54,25 @@ jobs:
             homebrew/boot.dol
             build/str2hax-site.zip
           if-no-files-found: error
+
+      - name: Prepare public Pages download
+        run: |
+          mkdir -p site/downloads
+          cp -a docs/. site/
+          install -m 0644 build/str2hax-site.zip site/downloads/str2hax-site.zip
+          test -s site/downloads/str2hax-site.zip
+          sha256sum site/downloads/str2hax-site.zip
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy public research/download site
+        id: deployment
+        uses: actions/deploy-pages@v4
