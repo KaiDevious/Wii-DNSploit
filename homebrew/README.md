@@ -22,11 +22,11 @@ The `str2hax` build workflow also packages the corresponding `homebrew/boot.elf`
 
 See [FAT32_FORMATTER.md](../research/FAT32_FORMATTER.md) for the current device-inspection prototype, library research, and write-safety gates.
 
-The main-menu item opens a read-only SD partition preview and a guarded FAT32 formatter prototype. The SD writer formats only an existing single MBR primary partition, verifies the final partition LBA, rebuilds FAT32 metadata, updates the partition type, and checks that libfat can remount it. It does not repartition, parse GPT, or establish physical-card capacity beyond the MBR partition extent. Destructive writes are compile-time locked until read-only detection and target selection pass real-Wii hardware tests. USB formatting is disabled because libogc currently selects the first supported USB mass-storage device/LUN without a safe identity picker.
+The main-menu item currently opens a read-only SD partition preview. A low-level FAT32 writer prototype exists for one existing MBR primary partition; it checks partition identity and bounds, writes FAT32 metadata, updates the partition type, and checks whether libfat can remount the volume. It does not repartition, parse GPT, or establish physical-card capacity beyond the MBR partition extent. The current UI does not expose a final-confirmation/write action, and the writer is independently hard-disabled by `DNSA_FORMATTER_WRITE_ENABLED 0`. USB formatting is disabled because libogc currently selects the first supported USB mass-storage device/LUN without a safe identity picker.
 
 Implementation and validation status:
 1. SD read-only MBR preview and final-LBA check are implemented; real-Wii testing is pending.
-2. A single-partition FAT32 metadata writer and final confirmation flow are implemented but destructive writes are locked by `DNSA_FORMATTER_WRITE_ENABLED 0`.
+2. A single-partition FAT32 metadata writer exists but is hard-disabled by `DNSA_FORMATTER_WRITE_ENABLED 0`; the current UI only exposes the read-only preview.
 3. Enable SD writes only after the preview, bounds checks, and confirmation UI are hardware-tested.
 4. USB requires reliable device/LUN identification and an explicit selector before any write path is added.
 
@@ -54,6 +54,6 @@ Confirm exact chord semantics during hardware testing. Provide on-screen access 
 
 The devkitPro/libogc build workflow successfully compiles and uploads `boot.dol` (see [successful build](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708618698)). The controller-menu scaffold has also compiled successfully (see [menu build](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/50708374249)). Neither result is a real-hardware test.
 
-The application scaffold initializes video/text output and Wii Remote input, attempts SD mounting through libfat, and provides menu navigation with placeholder detail pages. The FAT32 formatter is not implemented. Test the DOL on hardware with Homebrew Channel before treating any input or storage behavior as verified.
+The application scaffold initializes video/text output and Wii Remote input, attempts SD mounting through libfat, and provides menu navigation with placeholder detail pages. The FAT32 formatter is not implemented. Test the DOL on real hardware through a known-compatible homebrew loader before treating any input or storage behavior as verified.
 
 This is deliberately not a System Menu replacement. It does not write NAND or automatically launch downloaded files.
