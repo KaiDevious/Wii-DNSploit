@@ -58,7 +58,7 @@ cat >"$site_conf" <<EOF
     DocumentRoot "$tmp/site"
     <Directory "$tmp/site">
         Options FollowSymLinks
-        AllowOverride All
+        AllowOverride FileInfo
         Require all granted
     </Directory>
     ErrorLog "$tmp/error.log"
