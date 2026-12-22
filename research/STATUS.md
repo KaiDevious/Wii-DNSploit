@@ -74,3 +74,14 @@ Treat domain names as observations, not exploit leads by themselves. Keep raw lo
 ## FAT32 formatter research
 
 See [FAT32_FORMATTER.md](FAT32_FORMATTER.md) for the custom FAT32 metadata writer, supported single-MBR-partition scope, compile-time write lock, and hardware-validation gates.
+
+
+## Public HTTP hosting milestone — 2026-12-22
+
+- [x] Provisioned a temporary Ubuntu 26.04 LTS VPS at `195.123.6.193` (user-reported console and Apache setup).
+- [x] External GitHub Actions test verified public IPv4 TCP/80 and the original `Host: cfh.wapp.wii.com` with `/eula/049/en.html` returning HTTP 200, `text/html`, and the harmless marker. Run [51114269581](https://github.com/KaiDevious/Wii-DNSploit-VPS/actions/runs/51114269581). This verifies HTTP routing only.
+- [x] CI builds the str2hax site archive, tests its EULA route and payload PNG using Apache `mod_rewrite`, and publishes the ZIP plus SHA-256 checksum at [the public download directory](https://kaidevious.github.io/Wii-DNSploit/downloads/).
+- [x] CI independently downloads the published ZIP and checksum, verifies SHA-256, and checks the ZIP integrity. Build run [51116373312](https://github.com/KaiDevious/Wii-DNSploit/actions/runs/51116373312).
+- [ ] Deploy the checksum-verified archive to the VPS and pass local Apache checks on the real VPS.
+- [ ] Only after VPS deployment review, decide whether to run a separate harmless controlled-host test from the physical Wii. No Wii DNS changes have been made.
+- [ ] No claim of Wii compatibility or code execution; the physical console has not yet tested the server.
