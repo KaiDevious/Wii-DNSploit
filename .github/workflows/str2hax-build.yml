@@ -83,6 +83,12 @@ jobs:
       - name: Deploy public research/download site
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Report public Pages URL
+      - name: Report and verify public download
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          echo "Pages URL: ${{ steps.deployment.outputs.page_url }}"
+          echo "Pages URL: ${PAGES_URL}"
+          curl --fail --location --silent --show-error "${PAGES_URL}downloads/str2hax-site.zip" -o /tmp/str2hax-site.zip
+          curl --fail --location --silent --show-error "${PAGES_URL}downloads/str2hax-site.zip.sha256" -o /tmp/str2hax-site.zip.sha256
+          (cd /tmp && sha256sum --check str2hax-site.zip.sha256)
+          unzip -tq /tmp/str2hax-site.zip
