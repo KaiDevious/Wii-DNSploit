@@ -1,2 +1,2 @@
 RewriteEngine on
-RewriteRule ^eula/(.*)/(.*)$ /haxs/$2
+RewriteRule ^eula/(.*)/(.*)$ /haxs/$2 [L]
