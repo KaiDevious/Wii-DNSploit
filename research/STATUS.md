@@ -26,8 +26,8 @@
 - [ ] Reproduce any observed network differences across repeated runs.
 - [x] Identify and vendor the documented str2hax EULA entry-point implementation.
 - [x] Document str2hax architecture, component boundaries, evidence gaps, and Wii DNSploit implications in [STR2HAX_ANALYSIS.md](STR2HAX_ANALYSIS.md).
-- [x] Add a component-build workflow for the chain builder, PowerPC loader, and loader stub.
-- [ ] Resolve CI toolchain container/build errors and obtain reproducible component artifacts.
+- [x] Add a build workflow that packages the Wii DNSploit homebrew ELF into the vendored str2hax EULA site.
+- [ ] Verify the integrated build workflow and artifact in GitHub Actions.
 - [ ] Verify EULA region/language behavior and controlled DNS/HTTP delivery on hardware.
 - [x] Record the post-entry-point feature roadmap and module architecture.
 - [x] Build a minimal Wii homebrew DOL in GitHub Actions.
@@ -55,7 +55,7 @@ See [FEATURE_ROADMAP.md](FEATURE_ROADMAP.md) for the complete wishlist and [../h
 
 ## Important distinction
 
-A DNS redirect is not code execution. A DNS-assisted chain requires a separate, independently verified vulnerability or supported entry point. No Wii exploit is currently implemented or claimed working. The vendored str2hax tree is upstream code and is not yet an end-to-end verified build.
+A DNS redirect is not code execution. The build workflow packages the upstream str2hax entry point with the current homebrew ELF, but this does not establish compatible hosting, DNS routing, or execution on hardware. No Wii DNSploit-authored exploit chain is claimed.
 
 ## Hardware limits
 

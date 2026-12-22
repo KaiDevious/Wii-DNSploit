@@ -32,6 +32,7 @@ The project will not claim an exploit works until it has been reproduced and doc
 
 - `dns/` — configurable DNS test resolver.
 - `vendor/str2hax/` — complete upstream str2hax source and assets, pinned to Fullmetal5 commit `44b0eda1fc8af55759e62fa8ca5789b319d244be` under GPL-3.0.
+- `tools/build-str2hax-site.sh` — packages the built Wii DNSploit ELF into the vendored str2hax EULA site.
 - `research/` — protocol notes, exploit references, feature roadmap, and test plans.
 - `homebrew/` — planned homebrew architecture and module boundaries.
 - `config/features.json` — machine-readable feature plan, including the planned DNSA FAT32 formatter for SD and USB.
@@ -50,6 +51,8 @@ pytest -q
 ```
 
 The resolver defaults to loopback and is not an open public resolver. Do not expose it to the internet without a strict client allowlist, firewall rules, rate limits, and an operational security review.
+
+The `Wii DNSploit str2hax entry-point build` workflow builds the homebrew ELF and packages it into a downloadable EULA site archive. This does not deploy the archive or configure DNS; the host must still serve plain HTTP for the Wii's original EULA host and path.
 
 ## Hardware target
 

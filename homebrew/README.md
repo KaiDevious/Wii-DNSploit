@@ -2,6 +2,8 @@
 
 The repository contains an early Wii homebrew application scaffold and a CI-built `boot.dol`. A successful CI build proves compilation and artifact packaging only; real Wii execution and controller/storage behavior still require hardware testing.
 
+The `str2hax` build workflow also packages the corresponding `homebrew/boot.elf` as the payload in an upstream EULA entry-point site archive. The artifact can be downloaded from the workflow run alongside `boot.dol`; it is not deployed automatically, and host/DNS compatibility and execution on real hardware remain unverified.
+
 ## Proposed modules
 
 - `launcher/` — main menu, app catalog, menu-layout switcher, and safe mode.

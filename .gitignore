@@ -1,0 +1,8 @@
+/build/
+/homebrew/build/
+/homebrew/boot.dol
+/homebrew/boot.elf
+/homebrew/boot.elf.map
+__pycache__/
+*.py[cod]
+.pytest_cache/
