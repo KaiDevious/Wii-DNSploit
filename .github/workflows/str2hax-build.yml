@@ -5,12 +5,14 @@ on:
     paths:
       - "homebrew/**"
       - "tools/build-str2hax-site.sh"
+      - "tests/test-str2hax-apache.sh"
       - "vendor/str2hax/**"
       - ".github/workflows/str2hax-build.yml"
   pull_request:
     paths:
       - "homebrew/**"
       - "tools/build-str2hax-site.sh"
+      - "tests/test-str2hax-apache.sh"
       - "vendor/str2hax/**"
       - ".github/workflows/str2hax-build.yml"
   workflow_dispatch:
@@ -35,11 +37,12 @@ jobs:
               export DEVKITPPC="$DEVKITPRO/devkitPPC"
               export PATH="$DEVKITPPC/bin:$PATH"
               apt-get update
-              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev libgmp-dev zip unzip xxd
+              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev libgmp-dev zip unzip xxd apache2 curl
               make -C homebrew
               test -s homebrew/boot.elf
               test -s homebrew/boot.dol
               tools/build-str2hax-site.sh homebrew/boot.elf build/str2hax-site.zip
+              bash tests/test-str2hax-apache.sh build/str2hax-site.zip
             '
       - name: Upload Wii DNSploit homebrew and EULA site
         uses: actions/upload-artifact@v4
