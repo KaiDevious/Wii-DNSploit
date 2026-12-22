@@ -1,12 +1,16 @@
-name: str2hax build check
+name: Wii DNSploit str2hax entry-point build
 
 on:
   push:
     paths:
+      - "homebrew/**"
+      - "tools/build-str2hax-site.sh"
       - "vendor/str2hax/**"
       - ".github/workflows/str2hax-build.yml"
   pull_request:
     paths:
+      - "homebrew/**"
+      - "tools/build-str2hax-site.sh"
       - "vendor/str2hax/**"
       - ".github/workflows/str2hax-build.yml"
   workflow_dispatch:
@@ -15,11 +19,11 @@ permissions:
   contents: read
 
 jobs:
-  build-components:
+  build-entry-point:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build with the official devkitPro Wii/PowerPC container
+      - name: Build homebrew payload and str2hax site
         run: |
           docker run --rm \
             -v "$PWD:/work" \
@@ -30,30 +34,18 @@ jobs:
               export DEVKITPRO=/opt/devkitpro
               export DEVKITPPC="$DEVKITPRO/devkitPPC"
               export PATH="$DEVKITPPC/bin:$PATH"
-              printf "DEVKITPRO=%s\\nDEVKITPPC=%s\\n" "$DEVKITPRO" "$DEVKITPPC"
-              ls -la "$DEVKITPPC/bin"
-              command -v powerpc-eabi-gcc
-              command -v powerpc-eabi-ld
-              command -v powerpc-eabi-objcopy
               apt-get update
-              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev
-              gcc -Wall -Wextra -O2 vendor/str2hax/chain_builder.c -o /tmp/chain_builder
-              cd vendor/str2hax
-              /tmp/chain_builder
-              test -s chain.bin
-              make -C loader V=1
-              powerpc-eabi-gcc -m32 -Wall -W -O2 -ffreestanding -mno-eabi -mno-sdata -mcpu=750 -c loaderstub.s -o loaderstub.o
-              powerpc-eabi-ld -T loaderstub.lds loaderstub.o -o loaderstub.elf
-              powerpc-eabi-objcopy -O binary loaderstub.elf loaderstub.bin
-              test -s loader/loader.bin
-              test -s loaderstub.bin
+              apt-get install -y --no-install-recommends build-essential imagemagick perl zlib1g-dev libgmp-dev zip unzip xxd
+              make -C homebrew
+              test -s homebrew/boot.elf
+              test -s homebrew/boot.dol
+              tools/build-str2hax-site.sh homebrew/boot.elf build/str2hax-site.zip
             '
-      - name: Upload build components
+      - name: Upload Wii DNSploit homebrew and EULA site
         uses: actions/upload-artifact@v4
         with:
-          name: str2hax-build-components
+          name: wii-dnsploit-str2hax-entrypoint
           path: |
-            vendor/str2hax/chain.bin
-            vendor/str2hax/loader/loader.bin
-            vendor/str2hax/loaderstub.bin
+            homebrew/boot.dol
+            build/str2hax-site.zip
           if-no-files-found: error
