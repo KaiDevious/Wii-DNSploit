@@ -62,7 +62,7 @@ def main() -> None:
     args = parser.parse_args()
     result = json.dumps(compare(json.loads(args.before.read_text()), json.loads(args.after.read_text())), indent=2)
     if args.output:
-        args.output.write_text(result + "\\n", encoding="utf-8")
+        args.output.write_text(result + "\n", encoding="utf-8")
     print(result)
 
 

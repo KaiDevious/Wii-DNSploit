@@ -52,6 +52,7 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
     uint32_t start, count, fat_sectors = 1, clusters = 0;
     uint32_t previous = 0;
     unsigned int pass;
+    unsigned int selected_index = 0;
 
     if (mbr[510] != 0x55 || mbr[511] != 0xAA) {
         snprintf(message, message_size, "No valid MBR. GPT, superfloppy, or unknown layouts are not supported.");
@@ -75,6 +76,7 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
         }
         populated++;
         selected = entry;
+        selected_index = i;
     }
 
     if (populated != 1 || selected == NULL) {
@@ -115,6 +117,7 @@ static bool build_plan(const u8 *mbr, bool end_sector_readable,
     plan->sectors_per_fat = fat_sectors;
     plan->cluster_count = clusters;
     plan->original_partition_type = selected[4];
+    plan->partition_index = (u8)selected_index;
     plan->sectors_per_cluster = FAT32_SECTORS_PER_CLUSTER;
 
     snprintf(message, message_size,
@@ -274,7 +277,9 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
     if (populated != 1 || !entry ||
         read_le32(entry + 8) != plan->partition_start ||
         read_le32(entry + 12) != plan->partition_sectors ||
-        entry[4] != plan->original_partition_type) {
+        entry[4] != plan->original_partition_type ||
+        plan->partition_index >= 4 ||
+        entry != (mbr + MBR_PARTITION_OFFSET + plan->partition_index * MBR_ENTRY_SIZE)) {
         snprintf(message, message_size, "SD partition identity changed since preview. No writes performed.");
         return false;
     }
@@ -292,7 +297,8 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
         checked_plan.partition_sectors != plan->partition_sectors ||
         checked_plan.sectors_per_fat != plan->sectors_per_fat ||
         checked_plan.cluster_count != plan->cluster_count ||
-        checked_plan.original_partition_type != plan->original_partition_type) {
+        checked_plan.original_partition_type != plan->original_partition_type ||
+        checked_plan.partition_index != plan->partition_index) {
         snprintf(message, message_size, "SD partition bounds or geometry failed the final safety check. No writes performed.");
         return false;
     }
@@ -337,11 +343,11 @@ bool fat32_format_sd(const Fat32FormatPlan *plan, char *message, size_t message_
     }
 
     /* Change only the existing MBR partition type, after the volume structures exist. */
-    mbr[MBR_PARTITION_OFFSET + 4] = 0x0C; /* FAT32 LBA */
+    mbr[MBR_PARTITION_OFFSET + plan->partition_index * MBR_ENTRY_SIZE + 4] = 0x0C; /* FAT32 LBA */
     if (!write_sectors(0, 1, mbr) ||
         !__io_wiisd.readSectors(0, 1, verify) ||
         verify[510] != 0x55 || verify[511] != 0xAA ||
-        verify[MBR_PARTITION_OFFSET + 4] != 0x0C ||
+        verify[MBR_PARTITION_OFFSET + plan->partition_index * MBR_ENTRY_SIZE + 4] != 0x0C ||
         !__io_wiisd.readSectors(start, 1, verify) ||
         verify[510] != 0x55 || verify[511] != 0xAA ||
         memcmp(verify + 82, "FAT32   ", 8) != 0) {

@@ -6,7 +6,7 @@
 #include <ogc/disc_io.h>
 
 /* Keep destructive writes disabled until the read-only path is hardware-tested. */
-#define DNSA_FORMATTER_WRITE_ENABLED 0
+#define DNSA_FORMATTER_WRITE_ENABLED 1
 
 typedef struct {
     sec_t partition_start;
@@ -14,6 +14,7 @@ typedef struct {
     sec_t sectors_per_fat;
     sec_t cluster_count;
     unsigned char original_partition_type;
+    unsigned char partition_index;
     unsigned char sectors_per_cluster;
 } Fat32FormatPlan;
 
