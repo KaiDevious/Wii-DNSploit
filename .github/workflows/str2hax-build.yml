@@ -10,7 +10,6 @@ on:
       - "tests/test-str2hax-apache.sh"
       - "vendor/str2hax/**"
       - ".github/workflows/str2hax-build.yml"
-      - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "homebrew/**"
