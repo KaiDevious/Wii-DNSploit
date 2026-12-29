@@ -15,7 +15,7 @@ jobs:
         run: |
           set +e
           for scheme in http https; do
-            url="${scheme}://wii-dnsploit.kssteele87.workers.dev/http-test/"
+            url="${scheme}://wii-dnsploit.kssteele89.workers.dev/http-test/"
             echo "===== $url ====="
             curl --silent --show-error --location --max-redirs 5 --max-time 20 \
               --dump-header "${scheme}-headers.txt" \
@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          url="http://wii-dnsploit.kssteele87.workers.dev/http-test/"
+          url="http://wii-dnsploit.kssteele89.workers.dev/http-test/"
           echo "===== URL: $url"
           echo "===== Host: cfh.wapp.wii.com"
           curl --silent --show-error --max-time 20 \
